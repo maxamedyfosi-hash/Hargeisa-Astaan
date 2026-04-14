@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Astaan Cable - Master Dashboard v2.0</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" href="./assets/logo.png?v=3">
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
@@ -13,25 +13,20 @@
 </head>
 <body>
   <div id="loginOverlay">
+    <div class="login-bg-spin">
+      <img src="./assets/logo.png?v=3" alt="spinning logo background">
+    </div>
     <div class="login-card">
-      <img class="login-logo" src="./assets/icon.svg" alt="Astaan logo">
+      <img class="login-logo" src="./assets/logo.png?v=3" alt="Astaan logo">
       <div class="login-home">Home</div>
       <h2 class="login-title">Astaan Cable</h2>
       <p class="login-tagline">Card Ranking System</p>
       <p class="login-sub">Geli user iyo password</p>
-      <label class="login-label" for="usernameInput">Email ama Employee ID</label>
-      <input id="usernameInput" class="login-input" type="text" placeholder="Email ama Employee ID">
+      <label class="login-label" for="usernameInput">Email ama Username</label>
+      <input id="usernameInput" class="login-input" type="text" placeholder="Geli Email ama Username">
       <label class="login-label" for="passwordInput">Password</label>
       <input id="passwordInput" class="login-input" type="password" placeholder="Password">
       <button class="login-btn" onclick="handleLogin()">Login</button>
-      <div class="login-links">
-        <span>Don't have an account?</span>
-        <button type="button" class="login-link-btn">Reset Password</button>
-      </div>
-      <div class="login-contact">
-        Astaan Tower, Somaliland<br>
-        info@astaan.com
-      </div>
       <div id="loginError" class="login-error">User ama password waa qalad</div>
     </div>
   </div>
@@ -39,18 +34,33 @@
   <div id="appShell">
   <aside class="sidebar">
     <div class="logo">
-      <img class="logo-mark" src="./assets/icon.svg" alt="Astaan icon">
+      <img class="logo-mark" src="./assets/logo.png?v=3" alt="Astaan icon">
       <h2 style="margin:0;color:var(--gold)">Astaan Cable</h2>
       <small style="color:#8892b0">Card Ranking System</small>
     </div>
     <div class="nav-group">
+      <!-- Live Status Indicator (Clickable & Smart Resume) -->
+      <div onclick="resumeLiveView()" style="margin: 10px 14px 20px; padding: 15px; background: rgba(255,107,53,0.1); border: 1px solid rgba(255,107,53,0.3); border-radius: 15px; position: relative; overflow: hidden; text-align: center; cursor: pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+          <div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent, rgba(255,107,53,0.4), transparent); animation: rotateGlow 4s linear infinite; z-index: 0;"></div>
+          <div style="position: relative; z-index: 1;">
+              <div style="font-size: 0.75rem; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">Live Now</div>
+              <div style="font-size: 1rem; color: #fff; font-weight: 900; margin-top: 5px; line-height: 1.2;">TARTANKA WUU SOCDAA<br><span style="color: #ff5500;">WAREEGII 1AAD</span></div>
+          </div>
+      </div>
+      <style>
+          @keyframes rotateGlow {
+              from { transform: rotate(0deg); }
+              to { transform: rotate(360deg); }
+          }
+      </style>
+
       <div class="nav-label" data-icon="🏠">Main Views</div>
       <div class="nav-item active" data-view="All" onclick="changeView('All', this)">Global Dashboard</div>
-      <div class="nav-item" data-view="Top10" onclick="changeView('Top10', this)">Top Winners (4 Groups)</div>
+      <div class="nav-item" data-view="Top10" onclick="changeView('Top10', this)">Top Group Winners</div>
       <div class="nav-item" data-view="Monthly" onclick="changeView('Monthly', this)">Monthly &amp; Graphs</div>
       <div class="nav-label" data-icon="📊">Reports &amp; Tools</div>
       <div class="nav-item" data-view="Stats" onclick="changeView('Stats', this)">Analytical Reports</div>
-      <div class="nav-item" data-view="Draw" onclick="changeView('Draw', this)">Fair Draw (6 Winners)</div>
+      <div class="nav-item" data-view="Draw" onclick="changeView('Draw', this)">Fair Draw</div>
       <div class="nav-label" data-icon="🏅">Tiers</div>
       <div class="nav-item" data-view="MIRAALE" onclick="changeView('MIRAALE', this)">Miraale Tier</div>
       <div class="nav-item" data-view="HAYS" onclick="changeView('HAYS', this)">Hays Tier</div>
@@ -58,14 +68,19 @@
       <div class="nav-item" data-view="MAYAY" onclick="changeView('MAYAY', this)">Mayay Tier</div>
       <div class="nav-label" data-icon="👥">Admin</div>
       <div class="nav-item" data-view="Users" onclick="changeView('Users', this)">User Management</div>
+
       <div class="nav-item nav-logout" onclick="handleLogout()">LOGOUT</div>
     </div>
   </aside>
 
   <main class="main">
     <div class="header">
-      <h1 id="pageTitle" style="margin:0">Dashboard Overview</h1>
+      <div style="display:flex; align-items:center; gap:15px">
+        <button id="backToHomeBtn" class="btn btn-export" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:8px 15px; font-weight:800; cursor:pointer; color:var(--gold); display:none" onclick="changeView('All', document.querySelector('.nav-item[data-view=\'All\']'))">⬅️ BAX (HOME)</button>
+        <h1 id="pageTitle" style="margin:0">Dashboard Overview</h1>
+      </div>
       <div class="actions">
+        <button class="btn btn-export" onclick="toggleStatsVisibility()">👁️ Show/Hide Stats</button>
         <label for="excelInput" class="btn btn-upload">📤 IMPORT EXCEL (1+)</label>
         <button id="exportCsvBtn" class="btn btn-export">⬇️ EXPORT VIEW</button>
         <button id="exportPdfBtn" class="btn btn-export">🧾 PDF REPORT</button>
@@ -73,7 +88,7 @@
       <input id="excelInput" type="file" hidden accept=".xlsx,.xls" multiple />
     </div>
 
-    <section class="stats stats-pro">
+    <section id="statsContainer" class="stats stats-pro" style="transition: all 0.4s ease; overflow: hidden;">
       <div class="card stat-card"><div class="label">TOTAL CUSTOMERS</div><div id="statCust" class="value">0</div></div>
       <div class="card stat-card"><div class="label">TOP SCORE</div><div id="statTop" class="value">0</div></div>
       <div class="card stat-card"><div class="label">TOTAL POINTS COLLECTED</div><div id="statPoints" class="value">0</div></div>
@@ -113,6 +128,14 @@
         <thead><tr><th>RANK</th><th>CUSTOMER NAME</th><th>CARD NUMBER</th><th>POINTS</th><th>TIER GROUP</th></tr></thead>
         <tbody id="tableBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">Please upload an Excel file to see data...</td></tr></tbody>
       </table>
+      <div id="mainSearchView" style="margin-top:25px; padding:15px; background:rgba(255,255,255,0.03); border-radius:18px; border:1px solid rgba(255,255,255,0.06)">
+        <h4 style="margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold)">🔍 Search Card Status</h4>
+        <div style="display:flex; gap:10px">
+          <input id="mainSearchCardInput" class="user-input" style="flex:1" placeholder="Qor card number...">
+          <button class="btn btn-upload" onclick="mainSearchCardStatus()">Search Card</button>
+        </div>
+        <div id="mainSearchCardResult" class="subtle" style="margin-top:10px; font-weight:600">Natiijada halkan ayay ka muuqan doontaa.</div>
+      </div>
     </section>
 
     <section id="monthlyBox" class="box monthly-panel" style="display:none">
@@ -173,7 +196,7 @@
             <button class="btn btn-upload" onclick="renderUsersTable()">Apply</button>
           </div>
           <table>
-            <thead><tr><th></th><th>User Name</th><th>Employee ID</th><th>Email</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+            <thead><tr><th></th><th>User Name</th><th>Email</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
             <tbody id="usersTableBody"></tbody>
           </table>
           <div class="user-toolbar" style="margin-top:10px">
@@ -202,7 +225,6 @@
             </select>
             <input id="newUserPass" class="user-input" type="password" placeholder="Password (optional in edit, min 6)">
             <input id="newUserPhone" class="user-input" placeholder="Phone Number">
-            <input id="newUserEmpId" class="user-input" placeholder="Employee ID">
           </div>
           <div class="user-toolbar" style="margin-top:10px">
             <button class="btn btn-export" onclick="resetUserForm()">Cancel</button>
@@ -215,62 +237,102 @@
     <section id="drawBox" class="box draw-shell" style="display:none">
       <audio id="drawApplauseSound" preload="auto" src="https://www.myinstants.com/media/sounds/applause_8.mp3"></audio>
       <div class="draw-hero">
-        <h2 class="draw-title">Fair Lucky Draw</h2>
+        <h2 class="draw-title">Fair Draw</h2>
         <p class="draw-sub">6 guulaysato halkii koox · aan isku noqno gudaha hal wareeg · sacab & confetti marka natiijadu dhameysato.</p>
       </div>
       <div class="draw-flow">
         <div class="wheel-card draw-panel">
-          <span class="draw-panel-title">Natiijada</span>
-          <div class="draw-winners-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Name</th><th>Card</th><th>Group</th><th>Prize</th></tr></thead>
-              <tbody id="drawWinnersBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">No winners yet.</td></tr></tbody>
-            </table>
-          </div>
-          <div class="draw-celebration">
-            <h4>Guulaysatayaasha (muuqaal)</h4>
-            <div id="drawCelebrationGrid" class="draw-celebration-grid"></div>
-            <p class="subtle" style="margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5">Random · isku celin ma jirto hal wareeg.</p>
-          </div>
-        </div>
-
-        <div class="wheel-card draw-panel">
-          <span class="draw-panel-title">Spin · wareeg</span>
-          <p class="subtle" style="margin:6px 0 10px">Dooro kooxda, badhanka Spin, wheel-ka halkan hoostiisa.</p>
-          <select id="drawGroup" class="user-input" style="width:100%;max-width:420px">
+          <span class="draw-panel-title">Spin · Wareeg</span>
+          <p class="subtle" style="margin:6px 0 10px">Dooro kooxda, kadibna riix badhanka si aad u bilowdo.</p>
+          <select id="drawGroup" class="user-input" style="width:100%;max-width:420px; margin-bottom:10px" onchange="updateSpinButtonText()">
             <option value="MIRAALE">MIRAALE</option>
             <option value="HAYS">HAYS</option>
             <option value="GUDGUDE">GUDGUDE</option>
             <option value="MAYAY">MAYAY</option>
           </select>
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;max-width:420px">
-            <button type="button" class="btn-draw-gold" onclick="spinFairDraw()">Spin Group (6)</button>
+            <button type="button" id="mainSpinBtn" class="btn-draw-gold" onclick="spinFairDraw()">Spin Group Winners</button>
             <button type="button" class="btn-draw-outline" onclick="spinAllGroups()">Spin All 4 Groups</button>
-            <button type="button" class="btn-draw-outline" onclick="openTopWithDraw()">Open Top Winners + Draw</button>
+            <button type="button" class="btn btn-export" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#ff9c9c" onclick="resetDrawResults()">🔄 Reset Current Results</button>
           </div>
-          <div class="wheel-canvas-wrap" style="margin-top:18px">
+          <div class="wheel-canvas-wrap" style="margin-top:20px">
             <div class="wheel-pointer draw-pointer">▼</div>
             <canvas id="drawWheelCanvas" width="300" height="300" style="max-width:300px;width:100%;"></canvas>
+            <div class="spin-center-logo">
+              <img src="./assets/logo.png?v=3" alt="Astaan">
+            </div>
           </div>
           <div class="spin-screen draw-spin-glow" id="spinScreen">Diyaar</div>
         </div>
 
-        <div class="wheel-card draw-panel">
-          <span class="draw-panel-title">Search Card Status</span>
-          <input id="searchCardInput" class="user-input" placeholder="Qor card number..." style="margin-top:8px;width:100%;max-width:420px">
-          <button type="button" class="btn-draw-gold" style="margin-top:10px;width:100%;max-width:420px" onclick="searchCardStatus()">Search Card</button>
-          <div id="searchCardResult" class="search-result">Natiijada card search halkan ayay ka muuqan doontaa.</div>
-        </div>
-
         <div class="wheel-card draw-panel draw-rewards-finale">
-          <span class="draw-panel-title">Group Rewards</span>
-          <p class="subtle" style="margin:8px 0 14px;line-height:1.55">Qeybta edit: dooro kooxda, ku qor ama beddel abaalmarinta, markaas riix <b>Save Group Rewards</b> si ay ugu kaydiyaan nidaamka (localStorage) oo ay ugu soo galaan draw-ga.</p>
+          <span class="draw-panel-title">Group Rewards Catalog</span>
+          <p class="subtle" style="margin:8px 0 14px;line-height:1.55">Halkan ka beddel abaalmarinnada kooxaha.</p>
           <div id="rewardCatalogEditor"></div>
           <button type="button" class="btn-draw-gold" style="margin-top:16px;width:100%;max-width:420px" onclick="saveRewards()">💾 Save Group Rewards</button>
           <div id="rewardStatus" class="subtle" style="margin-top:10px;color:var(--accent)"></div>
         </div>
+
+        <div class="wheel-card draw-panel">
+          <span class="draw-panel-title">Natiijada Guulaystayaasha</span>
+          <div class="draw-winners-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Card</th><th>Group</th><th>Prize</th></tr></thead>
+              <tbody id="drawWinnersBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">Guulaysate wali lama helin...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="draw-celebration">
+            <h4>Sawirada Guulaystayaasha</h4>
+            <div id="drawCelebrationGrid" class="draw-celebration-grid"></div>
+          </div>
+        </div>
       </div>
     </section>
+
+    <div id="winnerModal" class="winner-overlay" style="background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(20px); overflow:hidden;">
+      <!-- Dynamic Background Overlay (Clear Watermark) -->
+      <div id="winnerPrizeBG" style="position:absolute; top:0; left:0; width:100%; height:100%; background-size:cover; background-position:center; filter: brightness(0.4); opacity:0; transition: opacity 1.5s ease; z-index:0;"></div>
+      
+      <button onclick="closeWinnerModal()" style="position:absolute; top:30px; right:30px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; width:50px; height:50px; border-radius:50%; font-size:24px; cursor:pointer; z-index:10001; display:flex; align-items:center; justify-content:center;">&times;</button>
+      <div class="winner-content spotlight-content" style="background:transparent; box-shadow:none; border:none; padding:0; display:flex; flex-direction:column; align-items:center; position:relative; z-index:1;">
+        
+        <!-- 1. Winner Basic Info (Always on TOP) -->
+        <div id="winnerInitialInfo" style="text-align: center; margin-bottom: 10px; position: relative; z-index: 1000; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 15px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); width: 85%;">
+          <div style="font-size: 1.1rem; color: #ff5500; font-weight: 800; text-transform: uppercase;">GUULAYSTAHA</div>
+          <h1 id="winnerNameDisplay" style="font-size: 3.5rem; font-weight: 950; color: #fff; margin: 2px 0; line-height: 1; text-shadow: 0 0 30px rgba(255,107,53,0.5);">MAGACA QOFKA</h1>
+          <div style="display: flex; gap: 1.2rem; justify-content: center; margin-top: 5px;">
+              <div style="font-size: 1.4rem; color: #fff; opacity: 0.9;">CARD: <span id="winnerCardDisplay">#0000</span></div>
+              <div style="font-size: 1.4rem; color: var(--gold); font-weight: 800;">🏆 <span id="winnerPrizeDisplay">---</span></div>
+          </div>
+        </div>
+
+        <!-- 2. The Reveal Box Area (Compact) -->
+        <div id="boxRevealArea" class="box-container" onclick="openPrizeBox()" style="cursor:pointer; margin-top: 30px; margin-bottom: 10px;">
+          <div id="giftBox" class="gift-box">
+            <div class="box-lid"></div>
+            <div class="box-ribbon"></div>
+            <div class="box-ribbon-hor"></div>
+          </div>
+          <div class="prize-reveal">
+            <img id="winnerPrizeImg" src="" class="prize-image-large" alt="Abaalmarinta" onerror="this.src='https://cdn-icons-png.flaticon.com/512/612/612803.png'">
+          </div>
+        </div>
+
+        <!-- 3. Final Info (High Visibility Glass Style) -->
+        <div id="winnerFinalInfo" style="display:none; transition: all 0.6s ease; width: 90%; text-align: center; margin-top: 150px; background: rgba(0,0,0,0.7); padding: 25px; border-radius: 25px; backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+          <div style="background: rgba(0,255,100,0.1); padding: 15px 40px; border-radius: 15px; display: inline-block; border: 1px solid rgba(0,255,100,0.3); animation: pulseBadge 2s infinite;">
+              <div style="font-size: 1.2rem; color: #34d399; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;">Wicitaan socda (Calling...)</div>
+              <div style="font-size: 4rem; color: #fff; font-weight: 950; letter-spacing: 4px; margin-top: 5px; font-family: 'Plus Jakarta Sans', sans-serif; text-shadow: 0 0 30px rgba(0,255,100,0.4);">0636697773</div>
+          </div>
+
+          <div style="margin-top: 30px;">
+             <button class="btn btn-upload" style="padding: 1.2rem 5rem; font-size: 1.6rem; font-weight: 950; border-radius: 999px; background: linear-gradient(135deg, #22c55e 0%, #15803d 100%); border:none; box-shadow: 0 15px 40px rgba(34, 197, 94, 0.4); cursor: pointer; text-transform: uppercase; letter-spacing: 1px;" onclick="closeWinnerModal()">DONE / NEXT WINNER</button>
+             <div style="margin-top: 20px; font-size: 1rem; color: #fff; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Astaan Cable Reward System</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </main>
   </div>
 
@@ -280,8 +342,8 @@
     let groupDistributionChartJs = null;
     let topCardsChartJs = null;
     let topCardsChartCardsViewJs = null;
-    let lastDrawResults = [];
-    let drawHistory = [];
+    let lastDrawResults = JSON.parse(localStorage.getItem("astaan_lastDraw") || "[]");
+    let drawHistory = JSON.parse(localStorage.getItem("astaan_drawHistory") || "[]");
     let wheelItems = [];
     let wheelRotation = 0;
     let users = JSON.parse(localStorage.getItem("astaan_users") || "null") || [
@@ -324,8 +386,12 @@
     }
     ["MIRAALE","HAYS","GUDGUDE","MAYAY"].forEach((g) => {
       const existing = Array.isArray(rewardsByGroup[g]) ? rewardsByGroup[g] : [];
-      const fallback = DEFAULT_REWARD_CATALOG[g].map((name) => ({ name, active: true }));
-      rewardsByGroup[g] = existing.length ? existing.map((r) => ({ name: String(r.name || ""), active: !!r.active })) : fallback;
+      const fallback = DEFAULT_REWARD_CATALOG[g].map((name) => ({ name, active: true, img: "" }));
+      rewardsByGroup[g] = existing.length ? existing.map((r) => ({ 
+        name: String(r.name || ""), 
+        img: String(r.img || ""), 
+        active: !!r.active 
+      })) : fallback;
     });
     let currentUser = null;
     let promoImages = JSON.parse(localStorage.getItem("astaan_promo_images_v2") || localStorage.getItem("astaan_promo_images") || "[]");
@@ -528,6 +594,10 @@
       document.getElementById("statsBox").style.display = "none";
       document.getElementById("usersBox").style.display = "none";
       document.getElementById("drawBox").style.display = "none";
+      
+      const backBtn = document.getElementById("backToHomeBtn");
+      if(backBtn) backBtn.style.display = (view === "All") ? "none" : "block";
+
       if (view === "Monthly") document.getElementById("monthlyBox").style.display = "block";
       else if (view === "Cards") document.getElementById("cardsBox").style.display = "block";
       else if (view === "Stats") document.getElementById("statsBox").style.display = "block";
@@ -546,11 +616,13 @@
       show(view);
       if (view === "All") { document.getElementById("pageTitle").innerText = "Dashboard Overview"; return renderTable(masterData); }
       if (view === "Top10") {
-        document.getElementById("pageTitle").innerText = "Top Winners (4 Groups)";
+        document.getElementById("pageTitle").innerText = "Group Top Winners";
+        const limits = { "MIRAALE": 3, "HAYS": 4, "GUDGUDE": 9, "MAYAY": 9 };
         const groupedTop = [];
         groups.forEach((g) => {
-          groupedTop.push({ __groupHeader: `${g} - Top 10` });
-          groupedTop.push(...topByGroup(g, 10));
+          const limit = limits[g] || 10;
+          groupedTop.push({ __groupHeader: `${g} - Top ${limit}` });
+          groupedTop.push(...topByGroup(g, limit));
         });
         if (lastDrawResults.length) {
           groupedTop.push({ __groupHeader: "DRAW WINNERS (Latest Spin)" });
@@ -563,8 +635,10 @@
       if (view === "Stats") { document.getElementById("pageTitle").innerText = "Detailed Stats"; return updateDetailed(masterData); }
       if (view === "Users") { document.getElementById("pageTitle").innerText = "User Management"; return renderUsersTable(); }
       if (view === "Draw") { document.getElementById("pageTitle").innerText = "Fair Draw - 6 Winners"; return; }
-      document.getElementById("pageTitle").innerText = `${view} Top 10`;
-      renderTable(topByGroup(view, 10));
+      const groupLimits = { "MIRAALE": 3, "HAYS": 4, "GUDGUDE": 9, "MAYAY": 9 };
+      const currentLimit = groupLimits[view.toUpperCase()] || 10;
+      document.getElementById("pageTitle").innerText = `${view} Top ${currentLimit}`;
+      renderTable(topByGroup(view, currentLimit));
     }
 
     function updateCards(data){
@@ -841,7 +915,6 @@
         fullName,
         email: u.email || "",
         role,
-        employeeId: u.employeeId || "",
         phone: u.phone || "",
         photoName: u.photoName || "",
         createdAt: u.createdAt || todayStr(),
@@ -875,7 +948,6 @@
       const foundUser = users.find((u) =>
         (
           String(u.email || "").toLowerCase().replace(/\s+/g, "") === key ||
-          String(u.employeeId || "").toLowerCase().replace(/\s+/g, "") === key ||
           String(u.username || "").toLowerCase().replace(/\s+/g, "") === key ||
           String(u.fullName || "").toLowerCase().replace(/\s+/g, "") === key
         )
@@ -924,7 +996,6 @@
       const email = document.getElementById("newUserEmail").value.trim();
       const role = document.getElementById("newUserRole").value;
       const password = document.getElementById("newUserPass").value;
-      const employeeId = document.getElementById("newUserEmpId").value.trim();
       const phone = document.getElementById("newUserPhone").value.trim();
       const photoName = document.getElementById("newUserPhotoName").textContent || "";
       if (!fullName || !email || !role) {
@@ -954,7 +1025,6 @@
             fullName,
             email,
             role,
-            employeeId,
             phone,
             photoName: photoName === "No file chosen" ? old.photoName : photoName,
             password: nextPassword,
@@ -962,9 +1032,8 @@
           });
         }
       } else {
-        const username = fullName;
         const perms = roleToPerms(role);
-        users.push(normalizeUser({ username, password, fullName, email, role, employeeId, phone, photoName, createdAt: todayStr(), perms }));
+        users.push(normalizeUser({ username, password, fullName, email, role, phone, photoName, createdAt: todayStr(), perms }));
       }
       localStorage.setItem("astaan_users", JSON.stringify(users));
       resetUserForm();
@@ -978,7 +1047,7 @@
       const roleFilter = String(document.getElementById("usersRoleFilter")?.value || "");
       let rows = users.filter((u) => {
         const okRole = !roleFilter || u.role === roleFilter;
-        const okSearch = !q || String(u.fullName).toLowerCase().includes(q) || String(u.email).toLowerCase().includes(q) || String(u.employeeId).toLowerCase().includes(q);
+        const okSearch = !q || String(u.fullName).toLowerCase().includes(q) || String(u.email).toLowerCase().includes(q);
         return okRole && okSearch;
       });
       const total = rows.length;
@@ -993,7 +1062,6 @@
         return `<tr>
           <td><span class="avatar-dot">${initials}</span></td>
           <td><b>${u.fullName}</b></td>
-          <td>${u.employeeId || "-"}</td>
           <td>${u.email || "-"}</td>
           <td>${u.role || "-"}</td>
           <td>${u.createdAt || "-"}</td>
@@ -1038,7 +1106,6 @@
       document.getElementById("newUserRole").value = user.role || "";
       document.getElementById("newUserPass").value = "";
       document.getElementById("newUserPhone").value = user.phone || "";
-      document.getElementById("newUserEmpId").value = user.employeeId || "";
       document.getElementById("newUserPhotoName").textContent = user.photoName || "No file chosen";
       document.getElementById("userFormTitle").textContent = "Edit User";
       document.getElementById("saveUserBtn").textContent = "Save Changes";
@@ -1051,7 +1118,6 @@
       document.getElementById("newUserRole").value = "";
       document.getElementById("newUserPass").value = "";
       document.getElementById("newUserPhone").value = "";
-      document.getElementById("newUserEmpId").value = "";
       document.getElementById("newUserPhotoName").textContent = "No file chosen";
       document.getElementById("userFormTitle").textContent = "Create New User";
       document.getElementById("saveUserBtn").textContent = "Create User";
@@ -1270,7 +1336,7 @@
         return;
       }
       const arc = (Math.PI * 2) / items.length;
-      const colors = ["#00d2ff", "#1e3a8a", "#a21caf", "#0ea5e9", "#f59e0b", "#16a34a"];
+      const colors = ["#ff5500", "#1e3a8a", "#f59e0b", "#000000", "#e11d48", "#16a34a"];
       items.forEach((item, i) => {
         const start = rotation + i * arc - Math.PI / 2;
         const end = start + arc;
@@ -1280,17 +1346,20 @@
         ctx.closePath();
         ctx.fillStyle = colors[i % colors.length];
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,.25)";
+        ctx.strokeStyle = "rgba(255,255,255,.3)";
+        ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(start + arc / 2);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "11px Segoe UI";
+        ctx.font = "bold 14px 'Plus Jakarta Sans', sans-serif";
         ctx.textAlign = "right";
-        const label = (item.Name || "---").slice(0, 10);
-        ctx.fillText(label, r - 14, 4);
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = "rgba(0,0,0,0.5)";
+        const label = (item.Name || "---").slice(0, 14).toUpperCase();
+        ctx.fillText(label, r - 15, 5);
         ctx.restore();
       });
       ctx.beginPath();
@@ -1310,33 +1379,279 @@
       return Math.floor(normalized / arc) % count;
     }
 
-    function spinWheelOnce(candidates){
+    let winnerModalResolve = null;
+    let winnerModalTimeout = null;
+
+    function showWinnerModal(winner) {
       return new Promise((resolve) => {
+        const modal = document.getElementById("winnerModal");
+        if(!modal) { resolve(); return; }
+        winnerModalResolve = resolve;
+
+        // Reset display
+        const boxArea = document.getElementById("boxRevealArea");
+        const giftBox = document.getElementById("giftBox");
+        const finalInfo = document.getElementById("winnerFinalInfo");
+        const prizeImg = document.getElementById("winnerPrizeImg");
+
+        boxArea.style.display = "block";
+        giftBox.classList.remove("open");
+        finalInfo.style.display = "none";
+        finalInfo.style.opacity = "0";
+
+        document.getElementById("winnerNameDisplay").textContent = (winner.Name || "").toUpperCase();
+        document.getElementById("winnerCardDisplay").textContent = `#${winner.Card}`;
+        document.getElementById("winnerPrizeDisplay").textContent = winner.Prize || "---";
+        prizeImg.src = winner.PrizeImg || "https://cdn-icons-png.flaticon.com/512/612/612803.png";
+        
+        const prizeBG = document.getElementById("winnerPrizeBG");
+        if(prizeBG) {
+          prizeBG.style.opacity = "0";
+          prizeBG.style.backgroundImage = "none";
+        }
+
+        modal.style.display = "flex";
+        
+        // Human interactive click to open or auto after 3s
+        winnerModalTimeout = setTimeout(() => {
+          openPrizeBox();
+        }, 3500);
+      });
+    }
+
+    let isSpinCancelled = false;
+    let currentSpinResolve = null;
+    let currentFullscreenBackdrop = null;
+
+    function cancelFullscreenSpin() {
+      const backdrop = document.getElementById("spinBackdrop");
+      if (backdrop) {
+        backdrop.style.display = "none";
+        currentFullscreenBackdrop = backdrop;
+      }
+      
+      const canvas = document.getElementById("drawWheelCanvas");
+      const canvasWrap = canvas ? canvas.parentElement : null;
+      const originalParent = document.querySelector(".wheel-canvas-wrap");
+      
+      if (canvasWrap && originalParent) {
+        originalParent.appendChild(canvasWrap);
+        // Reset styles for dashboard view
+        canvasWrap.style.transform = "none";
+        canvasWrap.style.position = "";
+        canvasWrap.style.top = "";
+        canvasWrap.style.left = "";
+        canvasWrap.style.zIndex = "";
+        canvasWrap.classList.remove("wheel-spinning-wrap");
+      }
+      
+      const screen = document.getElementById("spinScreen");
+      if(screen) {
+        screen.classList.remove("spin-screen-floating");
+      }
+
+      // Stop sounds
+      const applause = document.getElementById("drawApplauseSound");
+      if(applause) { applause.pause(); applause.currentTime = 0; }
+    }
+
+    function resumeLiveView() {
+      if (currentFullscreenBackdrop && currentFullscreenBackdrop.style.display === "none") {
+        currentFullscreenBackdrop.style.display = "block";
+        
+        // Move canvas back to the fullscreen container
+        const canvas = document.getElementById("drawWheelCanvas");
+        const canvasWrap = canvas ? canvas.parentElement : null;
+        const wheelContainer = document.getElementById("fullscreenWheelContainer");
+        if (wheelContainer && canvasWrap) {
+            wheelContainer.appendChild(canvasWrap);
+            canvasWrap.style.position = "relative";
+            canvasWrap.style.zIndex = "9999";
+        }
+      } else {
+        changeView('Draw', document.querySelector('.nav-item[data-view=\'Draw\']'));
+      }
+    }
+
+    function openPrizeBox(){
+      const giftBox = document.getElementById("giftBox");
+      const boxArea = document.getElementById("boxRevealArea");
+      if(!giftBox || !boxArea || giftBox.classList.contains("open")) return;
+      
+      giftBox.classList.add("open");
+      boxArea.classList.add("open");
+
+      // Background Prize Glow
+      const prizeBG = document.getElementById("winnerPrizeBG");
+      const winnerPrizeImg = document.getElementById("winnerPrizeImg");
+      if(prizeBG && winnerPrizeImg && winnerPrizeImg.src) {
+        prizeBG.style.backgroundImage = `url('${winnerPrizeImg.src}')`;
+        prizeBG.style.opacity = "0.7";
+      }
+
+      if(winnerModalTimeout) clearTimeout(winnerModalTimeout);
+
+      // Confetti Celebration
+      if (typeof confetti !== "undefined") {
+          confetti({ particleCount: 250, spread: 80, origin: { y: 0.6 } });
+          const end = Date.now() + 4000;
+          const colors = ['#FF5500', '#ffffff', '#ffd700'];
+          (function frame() {
+            confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+            confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+            if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+
+      // Play sound
+      const applause = document.getElementById("drawApplauseSound");
+      if(applause) applause.play();
+
+      setTimeout(() => {
+        const finalInfo = document.getElementById("winnerFinalInfo");
+        if(finalInfo) {
+          finalInfo.style.display = "block";
+          setTimeout(() => finalInfo.style.opacity = "1", 50);
+        }
+      }, 1200);
+    }
+
+    function closeWinnerModal() {
+      const modal = document.getElementById("winnerModal");
+      if(modal) modal.style.display = "none";
+      clearTimeout(winnerModalTimeout);
+      if (winnerModalResolve) {
+        winnerModalResolve();
+        winnerModalResolve = null;
+      }
+    }
+
+    function spinWheelOnce(candidates, groupName = "GROUP", currentIdx = 1, totalIdx = 1){
+      return new Promise((resolve) => {
+        currentSpinResolve = resolve;
         const screen = document.getElementById("spinScreen");
+        const canvas = document.getElementById("drawWheelCanvas");
+        const canvasWrap = canvas ? canvas.parentElement : null;
+        let backdrop = document.getElementById("spinBackdrop");
+        if (!backdrop) {
+          backdrop = document.createElement("div");
+          backdrop.id = "spinBackdrop";
+          backdrop.className = "fullscreen-backdrop";
+          backdrop.innerHTML = `
+            <div class="background-container">
+                <div class="mesh-gradient"></div>
+                <div class="background-aura"></div>
+                <img src="./assets/logo.png?v=3" class="background-logo-spin">
+            </div>
+            <header style="flex-direction: column; gap: 0.5rem; border-bottom: none; position: relative; z-index: 9991; padding: 1rem 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; border-bottom: 1px solid rgba(255, 92, 0, 0.2); padding-bottom: 0.5rem;">
+                    <img src="./assets/logo.png?v=3" style="height: 50px; filter: drop-shadow(0 0 15px rgba(255,107,53,0.5));" alt="Astaan Logo">
+                    <div style="font-size: 1.5rem; font-weight: 950; color: var(--gold); text-shadow: 0 0 30px rgba(245,158,11,0.4); text-align: center; flex: 1; animation: pulseBadge 2s infinite;">TARTANKA WAREEGA... 🎰</div>
+                    <div style="text-align: right; display:flex; align-items:center; gap:15px">
+                        <button class="btn btn-export" style="background:#ff3333; color:#fff; border:none; padding:8px 15px; border-radius:8px; font-weight:800; cursor:pointer;" onclick="cancelFullscreenSpin()">⬅️ MINI/DASHBOARD</button>
+                        <div style="text-align: right;">
+                            <h1 style="font-size: 1.6rem; color: #ff5500; font-weight: 900; text-transform: uppercase; margin:0">Astaan Cable</h1>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; z-index: 9991; position: relative; width: 100%; min-height: 100vh; padding-top: 0; gap: 0.8rem;">
+                <div style="text-align:center">
+                    <h2 style="font-size: 2.8rem; font-weight: 900; color: #fff; line-height: 1.1; text-transform: uppercase; letter-spacing: -1.5px; margin:0">
+                        TARTANKA <span style="color: #ff5500;">MACMIISHA</span> <br> 
+                        SHIRKADA ASTAAN CABLE
+                    </h2>
+                    <div style="height: 3px; width: 150px; background: #ff5500; margin: 0.5rem auto; border-radius: 999px; box-shadow: 0 0 20px rgba(255, 92, 0, 0.4);"></div>
+                </div>
+
+                <!-- Info and Timer moved higher -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.2rem; z-index: 9999;">
+                    <div id="spinGroupInfo" class="status-badge" style="font-size: 1.4rem; background: rgba(255,107,53,0.25); border: 2px solid #ff5500; color: #fff; text-transform:uppercase; padding: 0.3rem 1.5rem; border-radius: 10px; font-weight: 950; letter-spacing: 0.05em; animation: glowPulse 1.5s infinite alternate;">...</div>
+                    <div id="spinTimerDisplay" class="big-timer" style="font-size: 4.5rem; text-shadow: 0 0 40px rgba(0,0,0,0.5); font-variant-numeric:tabular-nums; font-family:monospace; color:#fff; font-weight:950; line-height:1;">0:00</div>
+                </div>
+
+                <!-- Extra Large Wheel Container - Balanced Position -->
+                <div id="fullscreenWheelContainer" style="position: relative; width: 620px; height: 620px; display: flex; align-items: center; justify-content: center; transform: scale(1.6); z-index: 9995; margin-top: -105px;">
+                    <!-- The wheel will appear here -->
+                </div>
+            </main>
+          `;
+          document.body.appendChild(backdrop);
+          currentFullscreenBackdrop = backdrop;
+        }
+
+        const dashboardParent = canvasWrap ? canvasWrap.parentElement : null;
+
+        const wheelContainer = document.getElementById("fullscreenWheelContainer");
+        if (wheelContainer && canvasWrap) {
+            wheelContainer.appendChild(canvasWrap);
+            canvasWrap.style.position = "relative";
+            canvasWrap.style.top = "0";
+            canvasWrap.style.left = "0";
+            canvasWrap.style.transform = "none";
+            canvasWrap.style.display = "flex";
+            canvasWrap.style.justifyContent = "center";
+            canvasWrap.style.alignItems = "center";
+            canvasWrap.style.zIndex = "9999";
+        }
+
+        const groupInfo = document.getElementById("spinGroupInfo");
+        if(groupInfo) groupInfo.innerHTML = `${groupName} WAREEGAYA... (${currentIdx}/${totalIdx})`;
+
         wheelItems = candidates.slice(0, Math.min(12, candidates.length));
         const startRotation = wheelRotation;
-        const extra = (Math.PI * 2) * (4 + Math.random() * 3);
+        const extra = (Math.PI * 2) * (60 + Math.random() * 20); // Wareeg dheer (60-80 jeer)
         const targetRotation = startRotation + extra;
-        const duration = 2200;
+        const duration = 60000; // 60 ilbiriqsi (1 daqiiqo)
         const startTime = performance.now();
+        
+        isSpinCancelled = false;
+        if (canvasWrap) {
+          backdrop.style.display = "block";
+          canvasWrap.classList.add("wheel-spinning-wrap");
+          screen.classList.add("spin-screen-floating");
+        }
 
         const animate = (now) => {
+          if (isSpinCancelled) return;
           const t = Math.min(1, (now - startTime) / duration);
           const ease = 1 - Math.pow(1 - t, 3);
           wheelRotation = startRotation + (targetRotation - startRotation) * ease;
           drawWheel(wheelItems, wheelRotation);
+          
+          const remainingSecs = Math.ceil((duration - (now - startTime)) / 1000);
+          const drawTimerDisplay = document.getElementById("spinTimerDisplay");
+          const currentIndex = winnerIndexFromRotation(wheelItems.length, wheelRotation);
+          const currentCandidate = wheelItems[currentIndex];
+          
+          if(remainingSecs >= 0) {
+            screen.innerHTML = `<span style="color:var(--gold); font-size: 0.8em;">NASIIBKAAGU WAA DHOW YAHAY...</span><br>${(currentCandidate.Name || "---").toUpperCase()}`;
+            if (drawTimerDisplay) {
+              const mins = Math.floor(remainingSecs / 60);
+              const secs = remainingSecs % 60;
+              drawTimerDisplay.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+          }
+
           if (t < 1) {
             requestAnimationFrame(animate);
           } else {
             const idx = winnerIndexFromRotation(wheelItems.length, wheelRotation);
             const safeIdx = Math.max(0, Math.min(wheelItems.length - 1, idx));
             const picked = wheelItems[safeIdx];
-            screen.textContent = `${picked.Name} #${picked.Card}`;
+            screen.innerHTML = `<span style="color:#00ff00;">GULEYSTAHA:</span><br>${picked.Name.toUpperCase()}`;
+            
+            backdrop.style.display = "none";
+            canvasWrap.classList.remove("wheel-spinning-wrap");
+            screen.classList.remove("spin-screen-floating");
+            if (dashboardParent && canvasWrap) {
+                 dashboardParent.appendChild(canvasWrap);
+            }
             resolve(picked);
           }
         };
 
-        screen.textContent = "Spinning...";
         requestAnimationFrame(animate);
       });
     }
@@ -1344,30 +1659,52 @@
     async function spinFairDraw(){
       const group = document.getElementById("drawGroup").value;
       let candidates = masterData.filter((r) => r.Group === group);
+      
+      // Dynamic Draw Limit based on active rewards for this group
+      const activeRewards = (rewardsByGroup[group] || []).filter(r => r.active && r.name !== "");
+      let drawLimit = activeRewards.length > 0 ? activeRewards.length : 6;
+      drawLimit = Math.min(drawLimit, candidates.length);
+
       if (!candidates.length) {
         renderDrawWinners([]);
         document.getElementById("spinScreen").textContent = "No data";
         return;
       }
       const winners = [];
-      for (let i = 0; i < 6 && candidates.length; i++) {
-        const picked = await spinWheelOnce(candidates);
-        const prize = pickActivePrize(picked.Group);
-        winners.push({ ...picked, Prize: prize || "-" });
+      isSpinCancelled = false;
+      for (let i = 0; i < drawLimit; i++) {
+        const picked = await spinWheelOnce(candidates, group, i + 1, drawLimit);
+        if(!picked || isSpinCancelled) break;
+
+        const rewardObj = activeRewards[i] || { name: "-", img: "" };
+        const pickedWithPrize = { ...picked, Prize: rewardObj.name, PrizeImg: rewardObj.img };
+        winners.push(pickedWithPrize);
         candidates = candidates.filter((r) => !(r.Name === picked.Name && r.Card === picked.Card));
+        
+        await showWinnerModal(pickedWithPrize);
+        if(isSpinCancelled) break;
       }
-      lastDrawResults = winners;
-      drawHistory.push(...winners);
-      renderDrawWinners(winners);
-      document.getElementById("spinScreen").textContent = `${group} done`;
-      if (winners.length) celebrateDraw();
+      if(winners.length > 0) {
+        lastDrawResults = winners;
+        drawHistory.push(...winners);
+        localStorage.setItem("astaan_drawHistory", JSON.stringify(drawHistory));
+        localStorage.setItem("astaan_lastDraw", JSON.stringify(winners));
+        renderDrawWinners(winners);
+        const ss = document.getElementById("spinScreen");
+        if(ss) ss.textContent = `${group} done`;
+        celebrateDraw();
+      }
     }
 
     async function spinAllGroups(){
       const all = [];
       groups.forEach((g) => {
         const candidates = masterData.filter((r) => r.Group === g);
-        const groupWinners = randomUniqueWinners(candidates, 6).map((w) => ({ ...w, Prize: pickActivePrize(g) || "-" }));
+        const winnersCount = (rewardsByGroup[g] || []).filter(r => r.active && r.name !== "").length || 6;
+        const groupWinners = randomUniqueWinners(candidates, winnersCount).map((w, idx) => {
+           const reward = (rewardsByGroup[g] || []).filter(r => r.active && r.name !== "")[idx] || { name: "-", img: "" };
+           return { ...w, Prize: reward.name, PrizeImg: reward.img };
+        });
         all.push(...groupWinners);
       });
       lastDrawResults = all;
@@ -1400,26 +1737,70 @@
       return out;
     }
 
+    function resetDrawResults(){
+      if(!confirm("Ma hubtaa inaad tirtirto natiijada hadda muuqata si aad dib uga bilowdo?")) return;
+      lastDrawResults = [];
+      localStorage.removeItem("astaan_lastDraw");
+      renderDrawWinners([]);
+      const ss = document.getElementById("spinScreen");
+      if(ss) ss.textContent = "Diyaar";
+      wheelRotation = 0;
+      drawWheel(wheelItems, 0);
+    }
+
+    function updateSpinButtonText(){
+      const group = document.getElementById("drawGroup").value;
+      const activeRewards = (rewardsByGroup[group] || []).filter(r => r.active && r.name !== "");
+      const limit = activeRewards.length > 0 ? activeRewards.length : 6;
+      const btn = document.getElementById("mainSpinBtn");
+      if(btn) btn.innerHTML = `Spin ${group} (${limit} Winners)`;
+    }
+
     function saveRewards(){
       const groupsLocal = ["MIRAALE", "HAYS", "GUDGUDE", "MAYAY"];
       rewardsByGroup = {};
       groupsLocal.forEach((g) => {
         const rows = Array.from(document.querySelectorAll(`[data-reward-row="${g}"]`));
         rewardsByGroup[g] = rows.map((row) => {
-          const input = row.querySelector("input[data-reward-name]");
+          const nameInput = row.querySelector("input[data-reward-name]");
+          const imgInput = row.querySelector("input[data-reward-img]");
           const checkbox = row.querySelector("input[data-reward-active]");
-          return { name: String(input?.value || "").trim(), active: !!checkbox?.checked };
-        }).filter((r) => r.name);
+          return { 
+            name: String(nameInput?.value || "").trim(), 
+            img: String(imgInput?.value || "").trim(),
+            active: !!checkbox?.checked 
+          };
+        });
       });
       localStorage.setItem("astaan_rewards", JSON.stringify(rewardsByGroup));
       const rs = document.getElementById("rewardStatus");
       if (rs) {
         rs.textContent = "✓ Group Rewards waa la keydiyay oo ay ugu soo galaan draw-ga (abaalmarintu waa diyaar).";
       }
+      updateSpinButtonText();
     }
 
     function loadRewardsToInputs(){
       renderRewardCatalogEditor();
+    }
+
+    function handleRewardImgUpload(input){
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      const row = input.closest('[data-reward-row]');
+      const previewImg = row.querySelector('[data-reward-img-src]');
+      const hiddenInput = row.querySelector('input[data-reward-img]');
+      
+      reader.onload = function(e){
+        const base64 = e.target.result;
+        hiddenInput.value = base64;
+        if(previewImg){
+          previewImg.src = base64;
+          previewImg.style.display = 'block';
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     function addRewardRow(group){
@@ -1433,9 +1814,20 @@
       const row = document.createElement("div");
       row.setAttribute("data-reward-row", group);
       row.className = "reward-row";
+      row.style.cssText = "flex-wrap: wrap; gap: 8px;";
       row.innerHTML = `
         <input data-reward-active type="checkbox" checked title="Active/InActive">
-        <input data-reward-name class="user-input" value="" placeholder="${group} reward ${nextIndex}">
+        <input data-reward-name class="user-input" style="flex: 2; min-width: 150px;" value="" placeholder="${group} reward ${nextIndex}">
+        <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
+            <label class="btn-mini btn-soft" style="cursor: pointer; white-space: nowrap;">
+                📷 Upload Image
+                <input type="file" hidden accept="image/*" onchange="handleRewardImgUpload(this)">
+            </label>
+            <div class="reward-img-preview" style="width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--border); overflow: hidden; background: #000;">
+                <img data-reward-img-src src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+            </div>
+            <input data-reward-img type="hidden" value="">
+        </div>
         <button type="button" class="btn-mini btn-danger" onclick="deleteRewardRow(this)">Delete</button>
       `;
       list.appendChild(row);
@@ -1459,9 +1851,21 @@
       wrap.innerHTML = groupsLocal.map((g) => {
         const list = rewardsByGroup[g] || [];
         const rows = list.map((r, i) => `
-          <div data-reward-row="${g}" class="reward-row">
+          <div data-reward-row="${g}" class="reward-row" style="flex-wrap: wrap; gap: 8px;">
             <input data-reward-active type="checkbox" ${r.active ? "checked" : ""} title="Active/InActive">
-            <input data-reward-name class="user-input" value="${String(r.name || "").replace(/"/g, "&quot;")}" placeholder="${g} reward ${i + 1}">
+            <input data-reward-name class="user-input" style="flex: 2; min-width: 150px;" value="${String(r.name || "").replace(/"/g, "&quot;")}" placeholder="${g} reward ${i + 1}">
+            
+            <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
+                <label class="btn-mini btn-soft" style="cursor: pointer; white-space: nowrap;">
+                    📷 Upload Image
+                    <input type="file" hidden accept="image/*" onchange="handleRewardImgUpload(this)">
+                </label>
+                <div class="reward-img-preview" style="width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--border); overflow: hidden; background: #000;">
+                    <img data-reward-img-src src="${r.img || ''}" style="width: 100%; height: 100%; object-fit: cover; display: ${r.img ? 'block' : 'none'};">
+                </div>
+                <input data-reward-img type="hidden" value="${String(r.img || "").replace(/"/g, "&quot;")}">
+            </div>
+
             <button type="button" class="btn-mini btn-danger" onclick="deleteRewardRow(this)">Delete</button>
           </div>
         `).join("");
@@ -1478,11 +1882,13 @@
     }
 
     function pickActivePrize(group){
-      const list = (rewardsByGroup[group] || []).filter((r) => r && r.active && String(r.name || "").trim());
-      if (!list.length) return "";
-      const i = Math.floor(Math.random() * list.length);
-      return list[i].name;
+      const list = (rewardsByGroup[group] || []).filter((r) => r.active && r.name !== "");
+      if (!list.length) return { name: "Abaalmarin", img: "" };
+      const r = list[Math.floor(Math.random() * list.length)];
+      return { name: r.name, img: r.img };
     }
+
+
 
     function searchCardStatus(){
       const input = document.getElementById("searchCardInput").value;
@@ -1496,11 +1902,35 @@
       const match = winners.find((r) => normalizeCard(r.Card) === target);
       if (match) {
         const group = (match.Group || "").toUpperCase();
-        const rewardValue = match.Prize || pickActivePrize(group) || "";
+        const pick = pickActivePrize(group);
+        const rewardValue = match.Prize || pick.name || "";
         const reward = rewardValue ? ` | Reward: ${rewardValue}` : "";
         resultEl.textContent = `Card #${match.Card} WAA GUULAYSATAY (${group})${reward}`;
       } else {
         resultEl.textContent = `Card ${input} wali ma guulaysan.`;
+      }
+    }
+
+    function mainSearchCardStatus(){
+      const input = document.getElementById("mainSearchCardInput").value;
+      const target = normalizeCard(input);
+      const resultEl = document.getElementById("mainSearchCardResult");
+      if (!target) {
+        resultEl.textContent = "Fadlan geli card number.";
+        resultEl.style.color = "#ff9c9c";
+        return;
+      }
+      const winners = uniqueDrawHistory();
+      const match = winners.find((r) => normalizeCard(r.Card) === target);
+      if (match) {
+        const group = (match.Group || "").toUpperCase();
+        const rewardValue = match.Prize || pickActivePrize(group) || "";
+        const reward = rewardValue ? ` | Abaalmarinta: ${rewardValue}` : "";
+        resultEl.textContent = `✅ Card #${match.Card} WAA GUULAYSATAY (${group})${reward}`;
+        resultEl.style.color = "var(--gold)";
+      } else {
+        resultEl.textContent = `❌ Card ${input} wali ma guulaysan.`;
+        resultEl.style.color = "#9aa8c7";
       }
     }
 
@@ -1604,6 +2034,7 @@
         for (const p of parsed) merged = merged.concat(workbookRowsForBuild(p.wb));
       }
       masterData = build(merged).filter((r) => isMainGroup(r.Group));
+      localStorage.setItem("astaan_masterData", JSON.stringify(masterData));
       updateTopStats(masterData);
       updateMonthly(masterData);
       updateDetailed(masterData);
@@ -1614,10 +2045,24 @@
       e.target.value = "";
     });
 
+    function toggleStatsVisibility(){
+      const container = document.getElementById("statsContainer");
+      if(!container) return;
+      if(container.style.display === "none"){
+        container.style.display = "grid";
+        setTimeout(() => { container.style.opacity = "1"; container.style.transform = "translateY(0)"; }, 10);
+      } else {
+        container.style.opacity = "0";
+        container.style.transform = "translateY(-20px)";
+        setTimeout(() => { container.style.display = "none"; }, 400);
+      }
+    }
+
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
     document.getElementById("promoImageSingleInput").addEventListener("change", onPromoSingleUpload);
     document.getElementById("promoImagesInput").addEventListener("change", onPromoImagesUpload);
     loadRewardsToInputs();
+    updateSpinButtonText();
     drawWheel([], 0);
     startPromoSlider();
     const savedAt = localStorage.getItem("astaan_promo_saved_at");
