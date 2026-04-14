@@ -446,29 +446,32 @@
         const rawGroup = byAliases(r, ["Group", "Tier", "Level", "Category"]);
         const feeTier = tier(fee);
         const pointsFromRow = amount(byAliases(r, ["Points", "Point", "Score", "Final Score"]));
+        
         let resolvedGroup = feeTier;
         if (resolvedGroup === "GENERAL") {
           const named = normalizeGroupName(rawGroup);
           if (named) {
             resolvedGroup = named;
-          } else if (pointsFromRow >= 96) {
-            resolvedGroup = "MIRAALE";
-          } else if (pointsFromRow >= 48) {
-            resolvedGroup = "HAYS";
-          } else if (pointsFromRow >= 24) {
-            resolvedGroup = "GUDGUDE";
           } else if (pointsFromRow >= 8) {
-            resolvedGroup = "MAYAY";
+             if (pointsFromRow >= 96) resolvedGroup = "MIRAALE";
+             else if (pointsFromRow >= 48) resolvedGroup = "HAYS";
+             else if (pointsFromRow >= 24) resolvedGroup = "GUDGUDE";
+             else resolvedGroup = "MAYAY";
           }
         }
-        if (resolvedGroup === "GENERAL") {
-          resolvedGroup = "MAYAY";
+        if (resolvedGroup === "GENERAL") resolvedGroup = "MAYAY";
+
+        // Calculate combined points from across all 12 months if they exist (for merged files)
+        let totalMonthlyPoints = 0;
+        for (let mi = 1; mi <= MONTH_COUNT; mi++) {
+          totalMonthlyPoints += month(r, mi);
         }
+
         const rec = {
           Name: String(byAliases(r, ["Name", "Customer Name", "Customer", "Client Name"]) || "---").trim(),
           Card: String(byAliases(r, ["Card", "Card Number", "Customer Card", "External Number", "Internal Number"]) || "0000").trim(),
           Group: resolvedGroup,
-          Points: pts(fee) || pointsFromRow || 0
+          Points: totalMonthlyPoints || pts(fee) || pointsFromRow || 0
         };
         for (let mi = 1; mi <= MONTH_COUNT; mi++) {
           rec[`Month${mi}`] = month(r, mi);
