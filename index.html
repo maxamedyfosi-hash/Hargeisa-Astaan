@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astaan Cable - Master Dashboard v2.0</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="loginOverlay">
+    <div class="login-card">
+      <img class="login-logo" src="./assets/icon.svg" alt="Astaan logo">
+      <div class="login-home">Home</div>
+      <h2 class="login-title">Astaan Cable</h2>
+      <p class="login-tagline">Card Ranking System</p>
+      <p class="login-sub">Geli user iyo password</p>
+      <label class="login-label" for="usernameInput">Email ama Employee ID</label>
+      <input id="usernameInput" class="login-input" type="text" placeholder="Email ama Employee ID">
+      <label class="login-label" for="passwordInput">Password</label>
+      <input id="passwordInput" class="login-input" type="password" placeholder="Password">
+      <button class="login-btn" onclick="handleLogin()">Login</button>
+      <div class="login-links">
+        <span>Don't have an account?</span>
+        <button type="button" class="login-link-btn">Reset Password</button>
+      </div>
+      <div class="login-contact">
+        Astaan Tower, Somaliland<br>
+        info@astaan.com
+      </div>
+      <div id="loginError" class="login-error">User ama password waa qalad</div>
+    </div>
+  </div>
+
+  <div id="appShell">
+  <aside class="sidebar">
+    <div class="logo">
+      <img class="logo-mark" src="./assets/icon.svg" alt="Astaan icon">
+      <h2 style="margin:0;color:var(--gold)">Astaan Cable</h2>
+      <small style="color:#8892b0">Card Ranking System</small>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" data-icon="🏠">Main Views</div>
+      <div class="nav-item active" data-view="All" onclick="changeView('All', this)">Global Dashboard</div>
+      <div class="nav-item" data-view="Top10" onclick="changeView('Top10', this)">Top Winners (4 Groups)</div>
+      <div class="nav-item" data-view="Monthly" onclick="changeView('Monthly', this)">Monthly &amp; Graphs</div>
+      <div class="nav-label" data-icon="📊">Reports &amp; Tools</div>
+      <div class="nav-item" data-view="Stats" onclick="changeView('Stats', this)">Analytical Reports</div>
+      <div class="nav-item" data-view="Draw" onclick="changeView('Draw', this)">Fair Draw (6 Winners)</div>
+      <div class="nav-label" data-icon="🏅">Tiers</div>
+      <div class="nav-item" data-view="MIRAALE" onclick="changeView('MIRAALE', this)">Miraale Tier</div>
+      <div class="nav-item" data-view="HAYS" onclick="changeView('HAYS', this)">Hays Tier</div>
+      <div class="nav-item" data-view="GUDGUDE" onclick="changeView('GUDGUDE', this)">Gudgude Tier</div>
+      <div class="nav-item" data-view="MAYAY" onclick="changeView('MAYAY', this)">Mayay Tier</div>
+      <div class="nav-label" data-icon="👥">Admin</div>
+      <div class="nav-item" data-view="Users" onclick="changeView('Users', this)">User Management</div>
+      <div class="nav-item nav-logout" onclick="handleLogout()">LOGOUT</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h1 id="pageTitle" style="margin:0">Dashboard Overview</h1>
+      <div class="actions">
+        <label for="excelInput" class="btn btn-upload">📤 IMPORT EXCEL (1+)</label>
+        <button id="exportCsvBtn" class="btn btn-export">⬇️ EXPORT VIEW</button>
+        <button id="exportPdfBtn" class="btn btn-export">🧾 PDF REPORT</button>
+      </div>
+      <input id="excelInput" type="file" hidden accept=".xlsx,.xls" multiple />
+    </div>
+
+    <section class="stats stats-pro">
+      <div class="card stat-card"><div class="label">TOTAL CUSTOMERS</div><div id="statCust" class="value">0</div></div>
+      <div class="card stat-card"><div class="label">TOP SCORE</div><div id="statTop" class="value">0</div></div>
+      <div class="card stat-card"><div class="label">TOTAL POINTS COLLECTED</div><div id="statPoints" class="value">0</div></div>
+    </section>
+
+    <section id="promoBox" class="promo-box">
+      <div class="promo-head">
+        <b>Global Dashboard Ads</b>
+        <div>
+          <label for="promoImageSingleInput" class="btn btn-export" style="padding:8px 12px">Upload One</label>
+          <label for="promoImagesInput" class="btn btn-export" style="padding:8px 12px">Upload Many</label>
+          <button class="btn btn-export" style="padding:8px 12px" onclick="savePromoImages()">Save Ads</button>
+          <button class="btn btn-export" style="padding:8px 12px" onclick="clearPromoImages()">Clear</button>
+          <input id="promoImageSingleInput" type="file" hidden accept="image/*">
+          <input id="promoImagesInput" type="file" hidden accept="image/*" multiple>
+        </div>
+      </div>
+      <div class="promo-stage" id="promoStage">
+        <div class="promo-empty">Sawirro geli si ay u wareegaan (auto slider).</div>
+      </div>
+      <div class="promo-footer">
+        <div id="promoCounter" class="subtle">0 / 0</div>
+        <div>
+          <button class="btn btn-export" style="padding:6px 10px" onclick="promoPrev()">Prev</button>
+          <button class="btn btn-export" style="padding:6px 10px" onclick="promoNext()">Next</button>
+        </div>
+      </div>
+      <div id="promoSaveStatus" class="subtle" style="margin-top:6px">Ads not saved yet.</div>
+    </section>
+    <div id="promoModal" class="promo-modal" onclick="closePromoModal()">
+      <div class="promo-modal-close" onclick="closePromoModal()">×</div>
+      <img id="promoModalImg" alt="promo full view">
+    </div>
+
+    <section id="rankingBox" class="box panel-elevated">
+      <table>
+        <thead><tr><th>RANK</th><th>CUSTOMER NAME</th><th>CARD NUMBER</th><th>POINTS</th><th>TIER GROUP</th></tr></thead>
+        <tbody id="tableBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">Please upload an Excel file to see data...</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="monthlyBox" class="box monthly-panel" style="display:none">
+      <h3 style="margin:0 0 6px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800">Monthly Reports</h3>
+      <p class="subtle" style="margin:0 0 12px">12 bilood / sanad: hal Excel (Month 1–12, Jan–Dec) ama 12 sheet, ama 2–12 fayl isku mar (Ctrl/Cmd). Magacyada faylka si taxane ah.</p>
+      <div class="chart-wrap chart-wrap-pro"><canvas id="monthlyChart"></canvas></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px">
+        <div class="chart-wrap" style="height:260px"><canvas id="groupDistributionChart"></canvas></div>
+        <div class="chart-wrap" style="height:260px"><canvas id="topCardsChart"></canvas></div>
+      </div>
+      <div class="monthly-scroll">
+      <table>
+        <thead id="monthlyThead"><tr></tr></thead>
+        <tbody id="monthlyBody"><tr><td colspan="14" style="text-align:center;color:#7d879c">Upload Excel to generate monthly reports...</td></tr></tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="cardsBox" class="box monthly-panel panel-elevated" style="display:none">
+      <h3 style="margin:0 0 10px">Card Analytics (Top 20)</h3>
+      <div class="chart-wrap" style="height:300px"><canvas id="topCardsChartCardsView"></canvas></div>
+      <table>
+        <thead><tr><th>RANK</th><th>CARD NUMBER</th><th>CUSTOMER COUNT</th><th>TOTAL POINTS</th></tr></thead>
+        <tbody id="cardsBody"><tr><td colspan="4" style="text-align:center;color:#7d879c">Upload Excel to generate card analytics...</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="statsBox" class="box monthly-panel panel-elevated" style="display:none">
+      <h3 style="margin:0 0 10px">Detailed Stats</h3>
+      <table>
+        <thead><tr><th>TEAM</th><th>TOTAL CUSTOMERS</th><th>TOTAL POINTS</th><th>AVERAGE POINTS</th><th>TOP CUSTOMER</th></tr></thead>
+        <tbody id="statsBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">Upload Excel to generate detailed stats...</td></tr></tbody>
+      </table>
+      <div style="margin-top:14px">
+        <input id="reportsSearchInput" class="user-input" placeholder="Search by card or name in all groups">
+        <button class="btn btn-upload" style="margin-top:10px" onclick="searchAnalyticalCards()">Search Result</button>
+      </div>
+      <table>
+        <thead><tr><th>Group</th><th>Name</th><th>Card</th><th>Points</th><th>Status</th></tr></thead>
+        <tbody id="reportsCardsBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">No report cards yet.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="usersBox" class="box" style="display:none">
+      <h3 style="margin:0 0 10px">User Management</h3>
+      <div class="user-layout">
+        <div>
+          <div class="user-toolbar">
+            <span class="user-pill" id="usersPageInfo">Page 1 of 1 • Total 0 users</span>
+            <input id="usersSearchInput" class="user-input" style="min-width:220px" placeholder="Search...">
+            <select id="usersRoleFilter" class="user-input" style="min-width:180px">
+              <option value="">Filter</option>
+              <option value="Admin">Admin</option>
+              <option value="Main View">Main View</option>
+              <option value="Prize">Prize</option>
+              <option value="Reports">Reports</option>
+            </select>
+            <button class="btn btn-upload" onclick="renderUsersTable()">Apply</button>
+          </div>
+          <table>
+            <thead><tr><th></th><th>User Name</th><th>Employee ID</th><th>Email</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+          <div class="user-toolbar" style="margin-top:10px">
+            <button class="btn btn-export" onclick="changeUsersPage(-1)">Prev</button>
+            <button class="btn btn-export" onclick="changeUsersPage(1)">Next</button>
+          </div>
+        </div>
+        <div>
+          <h3 id="userFormTitle" style="margin-top:0">Create New User</h3>
+          <div class="subtle">Add a new team member to your organization</div>
+          <input id="editUserEmail" type="hidden">
+          <div style="margin-top:10px">
+            <label class="btn btn-export" style="display:inline-block" for="newUserPhoto">Upload Photo</label>
+            <input id="newUserPhoto" type="file" hidden accept="image/*" onchange="onPhotoSelect(this)">
+            <div id="newUserPhotoName" class="subtle" style="margin-top:6px">No file chosen</div>
+          </div>
+          <div class="user-grid" style="margin-top:10px">
+            <input id="newUserFullName" class="user-input" placeholder="Full Name *">
+            <input id="newUserEmail" class="user-input" placeholder="Email Address *">
+            <select id="newUserRole" class="user-input">
+              <option value="">User Role *</option>
+              <option value="Admin">Admin</option>
+              <option value="Main View">Main View</option>
+              <option value="Prize">Prize</option>
+              <option value="Reports">Reports</option>
+            </select>
+            <input id="newUserPass" class="user-input" type="password" placeholder="Password (optional in edit, min 6)">
+            <input id="newUserPhone" class="user-input" placeholder="Phone Number">
+            <input id="newUserEmpId" class="user-input" placeholder="Employee ID">
+          </div>
+          <div class="user-toolbar" style="margin-top:10px">
+            <button class="btn btn-export" onclick="resetUserForm()">Cancel</button>
+            <button id="saveUserBtn" class="btn btn-upload" onclick="saveUser()">Create User</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="drawBox" class="box draw-shell" style="display:none">
+      <audio id="drawApplauseSound" preload="auto" src="https://www.myinstants.com/media/sounds/applause_8.mp3"></audio>
+      <div class="draw-hero">
+        <h2 class="draw-title">Fair Lucky Draw</h2>
+        <p class="draw-sub">6 guulaysato halkii koox · aan isku noqno gudaha hal wareeg · sacab & confetti marka natiijadu dhameysato.</p>
+      </div>
+      <div class="draw-flow">
+        <div class="wheel-card draw-panel">
+          <span class="draw-panel-title">Natiijada</span>
+          <div class="draw-winners-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Card</th><th>Group</th><th>Prize</th></tr></thead>
+              <tbody id="drawWinnersBody"><tr><td colspan="5" style="text-align:center;color:#7d879c">No winners yet.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="draw-celebration">
+            <h4>Guulaysatayaasha (muuqaal)</h4>
+            <div id="drawCelebrationGrid" class="draw-celebration-grid"></div>
+            <p class="subtle" style="margin:14px 0 0;text-align:center;font-size:12px;line-height:1.5">Random · isku celin ma jirto hal wareeg.</p>
+          </div>
+        </div>
+
+        <div class="wheel-card draw-panel">
+          <span class="draw-panel-title">Spin · wareeg</span>
+          <p class="subtle" style="margin:6px 0 10px">Dooro kooxda, badhanka Spin, wheel-ka halkan hoostiisa.</p>
+          <select id="drawGroup" class="user-input" style="width:100%;max-width:420px">
+            <option value="MIRAALE">MIRAALE</option>
+            <option value="HAYS">HAYS</option>
+            <option value="GUDGUDE">GUDGUDE</option>
+            <option value="MAYAY">MAYAY</option>
+          </select>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;max-width:420px">
+            <button type="button" class="btn-draw-gold" onclick="spinFairDraw()">Spin Group (6)</button>
+            <button type="button" class="btn-draw-outline" onclick="spinAllGroups()">Spin All 4 Groups</button>
+            <button type="button" class="btn-draw-outline" onclick="openTopWithDraw()">Open Top Winners + Draw</button>
+          </div>
+          <div class="wheel-canvas-wrap" style="margin-top:18px">
+            <div class="wheel-pointer draw-pointer">▼</div>
+            <canvas id="drawWheelCanvas" width="300" height="300" style="max-width:300px;width:100%;"></canvas>
+          </div>
+          <div class="spin-screen draw-spin-glow" id="spinScreen">Diyaar</div>
+        </div>
+
+        <div class="wheel-card draw-panel">
+          <span class="draw-panel-title">Search Card Status</span>
+          <input id="searchCardInput" class="user-input" placeholder="Qor card number..." style="margin-top:8px;width:100%;max-width:420px">
+          <button type="button" class="btn-draw-gold" style="margin-top:10px;width:100%;max-width:420px" onclick="searchCardStatus()">Search Card</button>
+          <div id="searchCardResult" class="search-result">Natiijada card search halkan ayay ka muuqan doontaa.</div>
+        </div>
+
+        <div class="wheel-card draw-panel draw-rewards-finale">
+          <span class="draw-panel-title">Group Rewards</span>
+          <p class="subtle" style="margin:8px 0 14px;line-height:1.55">Qeybta edit: dooro kooxda, ku qor ama beddel abaalmarinta, markaas riix <b>Save Group Rewards</b> si ay ugu kaydiyaan nidaamka (localStorage) oo ay ugu soo galaan draw-ga.</p>
+          <div id="rewardCatalogEditor"></div>
+          <button type="button" class="btn-draw-gold" style="margin-top:16px;width:100%;max-width:420px" onclick="saveRewards()">💾 Save Group Rewards</button>
+          <div id="rewardStatus" class="subtle" style="margin-top:10px;color:var(--accent)"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script>
+    let masterData = [], currentView = "All", currentRenderedData = [];
+    let monthlyChartJs = null;
+    let groupDistributionChartJs = null;
+    let topCardsChartJs = null;
+    let topCardsChartCardsViewJs = null;
+    let lastDrawResults = [];
+    let drawHistory = [];
+    let wheelItems = [];
+    let wheelRotation = 0;
+    let users = JSON.parse(localStorage.getItem("astaan_users") || "null") || [
+      { username: "admin", password: "admin123", perms: ["All","Top10","Monthly","Stats","Draw","MIRAALE","HAYS","GUDGUDE","MAYAY","Users"] }
+    ];
+    let usersPage = 1;
+    const USERS_PAGE_SIZE = 12;
+    const DEFAULT_REWARD_CATALOG = {
+      MIRAALE: [
+        "Gaadhi Qaali ah",
+        "Scholarship Jaamacadeed (gudaha dalka)",
+        "Abaalmarino kale oo waaweyn"
+      ],
+      HAYS: [
+        "Dahab",
+        "iPhone 17 Pro Max",
+        "Smart TV",
+        "Receiver 3 sano bilaash ah",
+        "Abaalmarino kale"
+      ],
+      GUDGUDE: [
+        "iPhone 15 Pro Max",
+        "Smart TV",
+        "Samsung Galaxy S25",
+        "PlayStation 5",
+        "Abaalmarino kale"
+      ],
+      MAYAY: [
+        "Smart TV",
+        "Qaboojiye",
+        "Kooker",
+        "Microwave",
+        "iPhone 14 Pro Max",
+        "Abaalmarino kale oo xiiso leh"
+      ]
+    };
+    let rewardsByGroup = JSON.parse(localStorage.getItem("astaan_rewards") || "null");
+    if (!rewardsByGroup || typeof rewardsByGroup !== "object" || Array.isArray(rewardsByGroup)) {
+      rewardsByGroup = {};
+    }
+    ["MIRAALE","HAYS","GUDGUDE","MAYAY"].forEach((g) => {
+      const existing = Array.isArray(rewardsByGroup[g]) ? rewardsByGroup[g] : [];
+      const fallback = DEFAULT_REWARD_CATALOG[g].map((name) => ({ name, active: true }));
+      rewardsByGroup[g] = existing.length ? existing.map((r) => ({ name: String(r.name || ""), active: !!r.active })) : fallback;
+    });
+    let currentUser = null;
+    let promoImages = JSON.parse(localStorage.getItem("astaan_promo_images_v2") || localStorage.getItem("astaan_promo_images") || "[]");
+    let promoIndex = 0;
+    let promoTimer = null;
+    const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const amount = (v) => { if (typeof v === "number") return Number.isFinite(v) ? v : 0; const n = Number(String(v || "").replace(/[$,\s]/g, "")); return Number.isFinite(n) ? n : 0; };
+    const byAliases = (row, aliases) => { const set = new Set(aliases.map(norm)); for (const k of Object.keys(row)) if (set.has(norm(k))) return row[k]; };
+    const MONTH_COUNT = 12;
+    const CHART_MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MONTH_NAMES = {
+      1: ["jan", "january", "bisha1", "bil1", "bill1"],
+      2: ["feb", "february", "bisha2", "bil2", "bill2"],
+      3: ["mar", "march", "bisha3", "bil3", "bill3"],
+      4: ["apr", "april", "bisha4", "bil4", "bill4"],
+      5: ["may", "bisha5", "bil5", "bill5"],
+      6: ["jun", "june", "bisha6", "bil6", "bill6"],
+      7: ["jul", "july", "bisha7", "bil7", "bill7"],
+      8: ["aug", "august", "bisha8", "bil8", "bill8"],
+      9: ["sep", "sept", "september", "bisha9", "bil9", "bill9"],
+      10: ["oct", "october", "bisha10", "bil10", "bill10"],
+      11: ["nov", "november", "bisha11", "bil11", "bill11"],
+      12: ["dec", "december", "bisha12", "bil12", "bill12"]
+    };
+    const month = (row, m) => {
+      const extras = MONTH_NAMES[m] || [];
+      const base = [`Month ${m}`, `Month${m}`, `Month_${m}`, `M${m}`, `M ${m}`, `${m}`, `Deposit ${m}`, `Deposit${m}`, `Dep ${m}`, `Dep${m}`, `D${m}`, `Paid ${m}`, `Paid${m}`];
+      const withNames = [...base, ...extras];
+      return amount(byAliases(row, withNames));
+    };
+    function normalizeGroupName(raw) {
+      const g = String(raw || "").toUpperCase().trim();
+      if (g.includes("MIRAALE")) return "MIRAALE";
+      if (g.includes("HAYS")) return "HAYS";
+      if (g.includes("GUDGUDE")) return "GUDGUDE";
+      if (g.includes("MAYAY")) return "MAYAY";
+      return "";
+    }
+    const tier = (fee) => { const f = amount(fee); if (f === 96 || f === 80) return "MIRAALE"; if (f === 48 || f === 40) return "HAYS"; if (f === 24 || f === 20) return "GUDGUDE"; if (f === 8) return "MAYAY"; return "GENERAL"; };
+    const pts = (fee) => { const f = amount(fee); if (f === 96 || f === 80) return 96; if (f === 48 || f === 40) return 48; if (f === 24 || f === 20) return 24; if (f === 8) return 8; return 0; };
+    const groups = ["MIRAALE", "HAYS", "GUDGUDE", "MAYAY"];
+    const isMainGroup = (g) => groups.includes(String(g || "").toUpperCase());
+    const topByGroup = (group, limit = 10) =>
+      masterData
+        .filter((r) => String(r.Group || "").toUpperCase() === group)
+        .sort((a, b) => (b.Points || 0) - (a.Points || 0))
+        .slice(0, limit);
+
+    function build(rows){
+      return rows.map((r) => {
+        const fee = byAliases(r, ["Real Fee", "Fee", "Price", "Amount", "Group Value"]);
+        const rawGroup = byAliases(r, ["Group", "Tier", "Level", "Category"]);
+        const feeTier = tier(fee);
+        const pointsFromRow = amount(byAliases(r, ["Points", "Point", "Score", "Final Score"]));
+        let resolvedGroup = feeTier;
+        if (resolvedGroup === "GENERAL") {
+          const named = normalizeGroupName(rawGroup);
+          if (named) {
+            resolvedGroup = named;
+          } else if (pointsFromRow >= 96) {
+            resolvedGroup = "MIRAALE";
+          } else if (pointsFromRow >= 48) {
+            resolvedGroup = "HAYS";
+          } else if (pointsFromRow >= 24) {
+            resolvedGroup = "GUDGUDE";
+          } else if (pointsFromRow >= 8) {
+            resolvedGroup = "MAYAY";
+          }
+        }
+        if (resolvedGroup === "GENERAL") {
+          resolvedGroup = "MAYAY";
+        }
+        const rec = {
+          Name: String(byAliases(r, ["Name", "Customer Name", "Customer", "Client Name"]) || "---").trim(),
+          Card: String(byAliases(r, ["Card", "Card Number", "Customer Card", "External Number", "Internal Number"]) || "0000").trim(),
+          Group: resolvedGroup,
+          Points: pts(fee) || pointsFromRow || 0
+        };
+        for (let mi = 1; mi <= MONTH_COUNT; mi++) {
+          rec[`Month${mi}`] = month(r, mi);
+        }
+        return rec;
+      }).sort((a,b) => b.Points - a.Points);
+    }
+
+    function renderTable(data){
+      const tb = document.getElementById("tableBody"); tb.innerHTML = "";
+      const safeData = data.filter((r) => r && (r.__groupHeader || isMainGroup(r.Group)));
+      currentRenderedData = safeData;
+      if (!safeData.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#7d879c">No data for this view.</td></tr>'; return; }
+      let rank = 0;
+      safeData.forEach((r,i) => {
+        if (r && r.__groupHeader) {
+          const headerRow = document.createElement("tr");
+          headerRow.innerHTML = `<td colspan="5" style="background:rgba(0,210,255,.12);color:var(--accent);font-weight:700">${r.__groupHeader}</td>`;
+          tb.appendChild(headerRow);
+          return;
+        }
+        rank += 1;
+        const rc = i===0?"rank r1":i===1?"rank r2":i===2?"rank r3":"rank";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="${rc}">${rank}</span></td><td><b>${r.Name}</b></td><td>#${r.Card}</td><td style="color:var(--accent);font-weight:700">${r.Points.toLocaleString()}</td><td>${r.Group}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    function updateTopStats(data){
+      document.getElementById("statCust").innerText = data.length.toLocaleString();
+      document.getElementById("statTop").innerText = data[0] ? data[0].Points.toLocaleString() : "0";
+      document.getElementById("statPoints").innerText = data.reduce((s,r)=>s+r.Points,0).toLocaleString();
+    }
+
+    function ensureMonthlyTableHeader(){
+      const thead = document.getElementById("monthlyThead");
+      if (!thead || thead.dataset.built === "1") return;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<th>TEAM</th>${Array.from({ length: MONTH_COUNT }, (_, i) => `<th>BIL ${i + 1}</th>`).join("")}<th>GUUD</th>`;
+      thead.innerHTML = "";
+      thead.appendChild(tr);
+      thead.dataset.built = "1";
+    }
+
+    function monthSum(rows, idx){
+      const k = `Month${idx}`;
+      return rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+    }
+
+    function updateMonthly(data){
+      ensureMonthlyTableHeader();
+      const body = document.getElementById("monthlyBody"); body.innerHTML = "";
+      const colCount = MONTH_COUNT + 2;
+      groups.forEach((g) => {
+        const rows = data.filter((r)=>r.Group===g);
+        const cells = [];
+        let total = 0;
+        for (let mi = 1; mi <= MONTH_COUNT; mi++) {
+          const v = monthSum(rows, mi);
+          total += v;
+          cells.push(`<td>${v.toLocaleString()}</td>`);
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${g}</td>${cells.join("")}<td style="color:var(--accent);font-weight:700">${total.toLocaleString()}</td>`;
+        body.appendChild(tr);
+      });
+      drawMonthlyChart(data);
+      drawGroupDistributionChart(data);
+      drawTopCardsChart(data, "topCardsChart", "monthly");
+    }
+
+    function updateDetailed(data){
+      const body = document.getElementById("statsBody"); body.innerHTML = "";
+      groups.forEach((g) => {
+        const rows = data.filter((r)=>r.Group===g), total = rows.reduce((s,r)=>s+r.Points,0), avg = rows.length ? Math.round(total/rows.length) : 0;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${g}</td><td>${rows.length.toLocaleString()}</td><td>${total.toLocaleString()}</td><td>${avg.toLocaleString()}</td><td>${rows[0] ? rows[0].Name : '-'}</td>`;
+        body.appendChild(tr);
+      });
+      renderAnalyticalCards(data);
+    }
+
+    function renderAnalyticalCards(data){
+      const body = document.getElementById("reportsCardsBody");
+      if (!body) return;
+      if (!data.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#7d879c">No report cards yet.</td></tr>';
+        return;
+      }
+      const rows = [...data].filter((r) => isMainGroup(r.Group)).sort((a, b) => {
+        const g = String(a.Group || "").localeCompare(String(b.Group || ""));
+        if (g !== 0) return g;
+        return (b.Points || 0) - (a.Points || 0);
+      });
+      body.innerHTML = rows.map((r) => `
+        <tr>
+          <td>${r.Group || "-"}</td>
+          <td>${r.Name || "---"}</td>
+          <td>#${r.Card || "0000"}</td>
+          <td style="color:var(--accent);font-weight:700">${(r.Points || 0).toLocaleString()}</td>
+          <td>${(r.Points || 0) > 0 ? "Eligible" : "Low"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function searchAnalyticalCards(){
+      const q = String(document.getElementById("reportsSearchInput").value || "").toLowerCase().trim();
+      if (!q) return renderAnalyticalCards(masterData);
+      const normalize = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const qn = normalize(q);
+      const filtered = masterData.filter((r) =>
+        normalize(r.Card).includes(qn) || String(r.Name || "").toLowerCase().includes(q)
+      );
+      renderAnalyticalCards(filtered);
+    }
+
+    function show(view){
+      document.getElementById("rankingBox").style.display = "none";
+      document.getElementById("promoBox").style.display = "none";
+      document.getElementById("monthlyBox").style.display = "none";
+      document.getElementById("cardsBox").style.display = "none";
+      document.getElementById("statsBox").style.display = "none";
+      document.getElementById("usersBox").style.display = "none";
+      document.getElementById("drawBox").style.display = "none";
+      if (view === "Monthly") document.getElementById("monthlyBox").style.display = "block";
+      else if (view === "Cards") document.getElementById("cardsBox").style.display = "block";
+      else if (view === "Stats") document.getElementById("statsBox").style.display = "block";
+      else if (view === "Users") document.getElementById("usersBox").style.display = "block";
+      else if (view === "Draw") document.getElementById("drawBox").style.display = "block";
+      else {
+        document.getElementById("promoBox").style.display = "block";
+        document.getElementById("rankingBox").style.display = "block";
+      }
+    }
+
+    function changeView(view, el){
+      currentView = view;
+      document.querySelectorAll(".nav-item").forEach((n)=>n.classList.remove("active"));
+      if (el) el.classList.add("active");
+      show(view);
+      if (view === "All") { document.getElementById("pageTitle").innerText = "Dashboard Overview"; return renderTable(masterData); }
+      if (view === "Top10") {
+        document.getElementById("pageTitle").innerText = "Top Winners (4 Groups)";
+        const groupedTop = [];
+        groups.forEach((g) => {
+          groupedTop.push({ __groupHeader: `${g} - Top 10` });
+          groupedTop.push(...topByGroup(g, 10));
+        });
+        if (lastDrawResults.length) {
+          groupedTop.push({ __groupHeader: "DRAW WINNERS (Latest Spin)" });
+          groupedTop.push(...lastDrawResults);
+        }
+        return renderTable(groupedTop);
+      }
+      if (view === "Monthly") { document.getElementById("pageTitle").innerText = "Monthly & Graphs"; return updateMonthly(masterData); }
+      if (view === "Cards") { document.getElementById("pageTitle").innerText = "Card Analytics"; return updateCards(masterData); }
+      if (view === "Stats") { document.getElementById("pageTitle").innerText = "Detailed Stats"; return updateDetailed(masterData); }
+      if (view === "Users") { document.getElementById("pageTitle").innerText = "User Management"; return renderUsersTable(); }
+      if (view === "Draw") { document.getElementById("pageTitle").innerText = "Fair Draw - 6 Winners"; return; }
+      document.getElementById("pageTitle").innerText = `${view} Top 10`;
+      renderTable(topByGroup(view, 10));
+    }
+
+    function updateCards(data){
+      const map = new Map();
+      data.forEach((r) => {
+        const card = String(r.Card || "0000");
+        if (!map.has(card)) map.set(card, { card, count: 0, points: 0 });
+        const item = map.get(card);
+        item.count += 1;
+        item.points += Number(r.Points || 0);
+      });
+      const rows = [...map.values()].sort((a, b) => b.points - a.points || b.count - a.count).slice(0, 20);
+      const body = document.getElementById("cardsBody");
+      body.innerHTML = "";
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#7d879c">No card analytics data.</td></tr>';
+        return;
+      }
+      rows.forEach((r, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${i + 1}</td><td>#${r.card}</td><td>${r.count.toLocaleString()}</td><td style="color:var(--accent);font-weight:700">${r.points.toLocaleString()}</td>`;
+        body.appendChild(tr);
+      });
+      drawTopCardsChart(data, "topCardsChartCardsView", "cards");
+    }
+
+    function drawGroupDistributionChart(data){
+      const canvas = document.getElementById("groupDistributionChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      const counts = groups.map((g) => data.filter((r) => r.Group === g).length);
+      if (groupDistributionChartJs) {
+        groupDistributionChartJs.destroy();
+        groupDistributionChartJs = null;
+      }
+      groupDistributionChartJs = new Chart(canvas, {
+        type: "doughnut",
+        data: {
+          labels: groups,
+          datasets: [{
+            data: counts,
+            backgroundColor: [
+              "rgba(52, 211, 153, 0.82)",
+              "rgba(56, 189, 248, 0.82)",
+              "rgba(250, 204, 21, 0.82)",
+              "rgba(167, 139, 250, 0.82)"
+            ],
+            borderColor: "rgba(15, 23, 42, 0.9)",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: "#94a3b8", font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${(ctx.raw || 0).toLocaleString()}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function drawTopCardsChart(data, canvasId, target){
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === "undefined") return;
+      const cardMap = new Map();
+      data.forEach((r) => {
+        const card = String(r.Card || "0000");
+        if (!cardMap.has(card)) cardMap.set(card, 0);
+        cardMap.set(card, cardMap.get(card) + Number(r.Points || 0));
+      });
+      const top = [...cardMap.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+      const labels = top.map((item) => `#${item[0]}`);
+      const values = top.map((item) => item[1]);
+
+      if (target === "monthly") {
+        if (topCardsChartJs) topCardsChartJs.destroy();
+        topCardsChartJs = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{
+              label: "Top 10 Card Points",
+              data: values,
+              backgroundColor: "rgba(34, 197, 94, 0.72)",
+              borderColor: "rgba(74, 222, 128, 1)",
+              borderWidth: 1,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#94a3b8" } } },
+            scales: {
+              x: { ticks: { color: "#94a3b8", maxRotation: 0, minRotation: 0, font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.06)" } },
+              y: { beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } }
+            }
+          }
+        });
+        return;
+      }
+
+      if (topCardsChartCardsViewJs) topCardsChartCardsViewJs.destroy();
+      topCardsChartCardsViewJs = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Top 10 Card Points Trend",
+            data: values,
+            borderColor: "rgba(34, 211, 238, 1)",
+            backgroundColor: "rgba(34, 211, 238, 0.24)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#94a3b8" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", maxRotation: 0, minRotation: 0, font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.06)" } },
+            y: { beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.08)" } }
+          }
+        }
+      });
+    }
+
+    function drawMonthlyChart(data){
+      const canvas = document.getElementById("monthlyChart");
+      if (!canvas) return;
+      const wrap = canvas.parentElement;
+      const totals = Array.from({ length: MONTH_COUNT }, (_, i) =>
+        data.reduce((s, r) => s + (Number(r[`Month${i + 1}`]) || 0), 0)
+      );
+      const labels = CHART_MONTH_LABELS;
+
+      if (typeof Chart !== "undefined") {
+        if (monthlyChartJs) {
+          monthlyChartJs.destroy();
+          monthlyChartJs = null;
+        }
+        monthlyChartJs = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Deposit / soo gelid (guud)",
+                data: totals,
+                backgroundColor: totals.map((v, i) => {
+                  const base = v > 0 ? 0.42 + (i % 4) * 0.1 : 0.1;
+                  return `rgba(0, 210, 255, ${base})`;
+                }),
+                borderColor: "rgba(34, 211, 238, 0.9)",
+                borderWidth: 1,
+                borderRadius: 8,
+                borderSkipped: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: "index" },
+            plugins: {
+              legend: {
+                display: true,
+                labels: {
+                  color: "#94a3b8",
+                  font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: "600" }
+                }
+              },
+              tooltip: {
+                backgroundColor: "rgba(15, 23, 42, 0.96)",
+                titleColor: "#f1f5f9",
+                bodyColor: "#e2e8f0",
+                borderColor: "rgba(0, 210, 255, 0.35)",
+                borderWidth: 1,
+                padding: 12,
+                callbacks: {
+                  label: (ctx) => ` ${(ctx.raw ?? 0).toLocaleString()}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: "#94a3b8", maxRotation: 0, font: { size: 11 } },
+                grid: { color: "rgba(255,255,255,0.06)" }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: "#94a3b8", font: { size: 11 } },
+                grid: { color: "rgba(255,255,255,0.08)" }
+              }
+            }
+          }
+        });
+        return;
+      }
+
+      const ctx = canvas.getContext("2d");
+      const width = Math.max(320, wrap.clientWidth - 20);
+      const height = Math.max(180, wrap.clientHeight - 20);
+      canvas.width = width;
+      canvas.height = height;
+      const maxValue = Math.max(...totals, 1);
+      const left = 36;
+      const bottom = 28;
+      const top = 12;
+      const right = 16;
+      const plotW = width - left - right;
+      const plotH = height - top - bottom;
+      const step = plotW / totals.length;
+      const barW = Math.min(step * 0.6, 28);
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "rgba(230,241,255,0.3)";
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, top + plotH);
+      ctx.lineTo(left + plotW, top + plotH);
+      ctx.stroke();
+      totals.forEach((v, i) => {
+        const barH = (v / maxValue) * plotH;
+        const x = left + i * step + (step - barW) / 2;
+        const y = top + plotH - barH;
+        ctx.fillStyle = "#00d2ff";
+        ctx.fillRect(x, y, barW, barH);
+        ctx.fillStyle = "#e6f1ff";
+        ctx.font = "10px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(labels[i], x + Math.max(0, (barW - 8) / 2), height - 6);
+        if (v > 0) ctx.fillText(v.toLocaleString(), x, Math.max(8, y - 4));
+      });
+    }
+
+    function exportCsv(){
+      if (!currentRenderedData.length) return;
+      const monthCols = Array.from({ length: MONTH_COUNT }, (_, i) => `Month${i + 1}`);
+      const h = ["Rank","Name","Card","Points","Group", ...monthCols];
+      const rows = currentRenderedData.map((r,i)=>{
+        const months = monthCols.map((k) => r[k] ?? 0);
+        return [i+1,`"${r.Name.replace(/"/g,'""')}"`,`"${r.Card.replace(/"/g,'""')}"`,r.Points,r.Group,...months];
+      });
+      const csv = [h.join(","), ...rows.map((r)=>r.join(","))].join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8;"})); a.download = `dashboard-${currentView.toLowerCase()}-report.csv`; a.click();
+    }
+
+    function canonicalRole(role){
+      const r = String(role || "").toLowerCase();
+      if (r === "admin") return "Admin";
+      if (r === "main view" || r === "sales") return "Main View";
+      if (r === "prize") return "Prize";
+      if (r === "reports" || r === "customer support") return "Reports";
+      return "Main View";
+    }
+
+    function normalizeUser(u){
+      const fullName = u.fullName || u.username || "User";
+      const role = canonicalRole(u.role || (u.username === "admin" ? "Admin" : "Main View"));
+      const perms = u.perms || roleToPerms(role);
+      return {
+        username: u.username || fullName,
+        password: u.password || "123456",
+        fullName,
+        email: u.email || "",
+        role,
+        employeeId: u.employeeId || "",
+        phone: u.phone || "",
+        photoName: u.photoName || "",
+        createdAt: u.createdAt || todayStr(),
+        perms
+      };
+    }
+
+    function roleToPerms(role){
+      if (role === "Admin") return ["All","Top10","Monthly","Stats","Draw","MIRAALE","HAYS","GUDGUDE","MAYAY","Users"];
+      if (role === "Main View") return ["All","Top10"];
+      if (role === "Prize") return ["Top10","MIRAALE","HAYS","GUDGUDE","MAYAY","Draw"];
+      if (role === "Reports") return ["Stats","Monthly"];
+      return ["All"];
+    }
+
+    function todayStr(){
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = d.getFullYear();
+      return `${dd}-${mm}-${yy}`;
+    }
+
+    users = users.map(normalizeUser);
+    localStorage.setItem("astaan_users", JSON.stringify(users));
+
+    function handleLogin(){
+      const user = document.getElementById("usernameInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      const key = String(user || "").toLowerCase().replace(/\s+/g, "");
+      const foundUser = users.find((u) =>
+        (
+          String(u.email || "").toLowerCase().replace(/\s+/g, "") === key ||
+          String(u.employeeId || "").toLowerCase().replace(/\s+/g, "") === key ||
+          String(u.username || "").toLowerCase().replace(/\s+/g, "") === key ||
+          String(u.fullName || "").toLowerCase().replace(/\s+/g, "") === key
+        )
+        && u.password === pass
+      );
+      if (foundUser) {
+        currentUser = foundUser;
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("appShell").style.display = "flex";
+        document.getElementById("loginError").style.display = "none";
+        applyPermissions();
+        renderUsersTable();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    function handleLogout(){
+      currentUser = null;
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginOverlay").style.display = "flex";
+      document.getElementById("passwordInput").value = "";
+    }
+
+    function applyPermissions(){
+      const perms = new Set((currentUser && currentUser.perms) || []);
+      const navItems = Array.from(document.querySelectorAll(".nav-item[data-view]"));
+      navItems.forEach((item) => {
+        const view = item.getAttribute("data-view");
+        item.style.display = perms.has(view) ? "block" : "none";
+      });
+      const firstAllowed = navItems.find((item) => item.style.display !== "none");
+      if (firstAllowed) {
+        const view = firstAllowed.getAttribute("data-view");
+        changeView(view, firstAllowed);
+      }
+    }
+
+    function saveUser(){
+      if (!currentUser || currentUser.username !== "admin") {
+        alert("Only admin can create users.");
+        return;
+      }
+      const editEmail = String(document.getElementById("editUserEmail").value || "").toLowerCase();
+      const fullName = document.getElementById("newUserFullName").value.trim();
+      const email = document.getElementById("newUserEmail").value.trim();
+      const role = document.getElementById("newUserRole").value;
+      const password = document.getElementById("newUserPass").value;
+      const employeeId = document.getElementById("newUserEmpId").value.trim();
+      const phone = document.getElementById("newUserPhone").value.trim();
+      const photoName = document.getElementById("newUserPhotoName").textContent || "";
+      if (!fullName || !email || !role) {
+        alert("Fadlan buuxi Full Name, Email, Role.");
+        return;
+      }
+      if (!editEmail && (!password || password.length < 6)) {
+        alert("Password ugu yaraan 6 xaraf ah geli.");
+        return;
+      }
+      if (password && password.length > 0 && password.length < 6) {
+        alert("Password haddii la beddelayo waa inuu noqdaa ugu yaraan 6 xaraf.");
+        return;
+      }
+      if (users.some((u) => String(u.email).toLowerCase() === email.toLowerCase() && String(u.email).toLowerCase() !== editEmail)) {
+        alert("Email already exists.");
+        return;
+      }
+      if (editEmail) {
+        const idx = users.findIndex((u) => String(u.email).toLowerCase() === editEmail);
+        if (idx >= 0) {
+          const old = users[idx];
+          const nextPassword = password ? password : old.password;
+          users[idx] = normalizeUser({
+            ...old,
+            username: fullName,
+            fullName,
+            email,
+            role,
+            employeeId,
+            phone,
+            photoName: photoName === "No file chosen" ? old.photoName : photoName,
+            password: nextPassword,
+            perms: roleToPerms(role)
+          });
+        }
+      } else {
+        const username = fullName;
+        const perms = roleToPerms(role);
+        users.push(normalizeUser({ username, password, fullName, email, role, employeeId, phone, photoName, createdAt: todayStr(), perms }));
+      }
+      localStorage.setItem("astaan_users", JSON.stringify(users));
+      resetUserForm();
+      renderUsersTable();
+    }
+
+    function renderUsersTable(){
+      const tbody = document.getElementById("usersTableBody");
+      if (!tbody) return;
+      const q = String(document.getElementById("usersSearchInput")?.value || "").toLowerCase().trim();
+      const roleFilter = String(document.getElementById("usersRoleFilter")?.value || "");
+      let rows = users.filter((u) => {
+        const okRole = !roleFilter || u.role === roleFilter;
+        const okSearch = !q || String(u.fullName).toLowerCase().includes(q) || String(u.email).toLowerCase().includes(q) || String(u.employeeId).toLowerCase().includes(q);
+        return okRole && okSearch;
+      });
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / USERS_PAGE_SIZE));
+      if (usersPage > totalPages) usersPage = totalPages;
+      if (usersPage < 1) usersPage = 1;
+      const start = (usersPage - 1) * USERS_PAGE_SIZE;
+      rows = rows.slice(start, start + USERS_PAGE_SIZE);
+      document.getElementById("usersPageInfo").textContent = `Page ${usersPage} of ${totalPages} • Total ${total} users`;
+      tbody.innerHTML = rows.map((u, idx) => {
+        const initials = String(u.fullName || "U").split(" ").map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
+        return `<tr>
+          <td><span class="avatar-dot">${initials}</span></td>
+          <td><b>${u.fullName}</b></td>
+          <td>${u.employeeId || "-"}</td>
+          <td>${u.email || "-"}</td>
+          <td>${u.role || "-"}</td>
+          <td>${u.createdAt || "-"}</td>
+          <td>
+            <button class="btn btn-export" style="padding:6px 10px" onclick="startEditUser('${String(u.email || "").replace(/'/g, "\\'")}')">Edit</button>
+            <button class="btn btn-export" style="padding:6px 10px" onclick="deleteUserByEmail('${String(u.email || "").replace(/'/g, "\\'")}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function changeUsersPage(delta){
+      usersPage += delta;
+      renderUsersTable();
+    }
+
+    function deleteUserByEmail(email){
+      if (!currentUser || currentUser.username !== "admin") return;
+      const idx = users.findIndex((u) => String(u.email || "").toLowerCase() === String(email || "").toLowerCase());
+      if (idx < 0) return;
+      if (users[idx] && users[idx].username === "admin") {
+        alert("Admin lama tiri karo.");
+        return;
+      }
+      users.splice(idx, 1);
+      localStorage.setItem("astaan_users", JSON.stringify(users));
+      renderUsersTable();
+    }
+
+    function onPhotoSelect(input){
+      const name = input.files && input.files[0] ? input.files[0].name : "No file chosen";
+      document.getElementById("newUserPhotoName").textContent = name;
+    }
+
+    function startEditUser(email){
+      if (!currentUser || currentUser.username !== "admin") return;
+      const user = users.find((u) => String(u.email).toLowerCase() === String(email || "").toLowerCase());
+      if (!user) return;
+      document.getElementById("editUserEmail").value = user.email || "";
+      document.getElementById("newUserFullName").value = user.fullName || "";
+      document.getElementById("newUserEmail").value = user.email || "";
+      document.getElementById("newUserRole").value = user.role || "";
+      document.getElementById("newUserPass").value = "";
+      document.getElementById("newUserPhone").value = user.phone || "";
+      document.getElementById("newUserEmpId").value = user.employeeId || "";
+      document.getElementById("newUserPhotoName").textContent = user.photoName || "No file chosen";
+      document.getElementById("userFormTitle").textContent = "Edit User";
+      document.getElementById("saveUserBtn").textContent = "Save Changes";
+    }
+
+    function resetUserForm(){
+      document.getElementById("editUserEmail").value = "";
+      document.getElementById("newUserFullName").value = "";
+      document.getElementById("newUserEmail").value = "";
+      document.getElementById("newUserRole").value = "";
+      document.getElementById("newUserPass").value = "";
+      document.getElementById("newUserPhone").value = "";
+      document.getElementById("newUserEmpId").value = "";
+      document.getElementById("newUserPhotoName").textContent = "No file chosen";
+      document.getElementById("userFormTitle").textContent = "Create New User";
+      document.getElementById("saveUserBtn").textContent = "Create User";
+    }
+
+    function renderPromo(){
+      const stage = document.getElementById("promoStage");
+      const counter = document.getElementById("promoCounter");
+      if (!stage) return;
+      if (!promoImages.length) {
+        stage.innerHTML = '<div class="promo-empty">Sawirro geli si ay u wareegaan (auto slider).</div>';
+        if (counter) counter.textContent = "0 / 0";
+        return;
+      }
+      const safeIndex = ((promoIndex % promoImages.length) + promoImages.length) % promoImages.length;
+      stage.innerHTML = `
+        <img class="promo-bg" src="${promoImages[safeIndex]}" alt="promo background" onclick="openPromoModal('${promoImages[safeIndex]}')">
+        <div style="position:absolute;right:10px;bottom:10px;display:flex;gap:6px;">
+          <button class="btn btn-export" style="padding:4px 10px;font-size:11px;border-radius:999px;background:rgba(15,23,42,0.82);backdrop-filter:blur(6px)" onclick="deleteCurrentPromo(event)">Delete this</button>
+        </div>
+      `;
+      if (counter) counter.textContent = `${safeIndex + 1} / ${promoImages.length}`;
+    }
+
+    function deleteCurrentPromo(ev){
+      if (ev) ev.stopPropagation();
+      if (!promoImages.length) return;
+      const len = promoImages.length;
+      const idx = ((promoIndex % len) + len) % len;
+      promoImages.splice(idx, 1);
+      if (!promoImages.length) {
+        promoIndex = 0;
+      } else if (promoIndex >= promoImages.length) {
+        promoIndex = promoImages.length - 1;
+      }
+      localStorage.setItem("astaan_promo_images_v2", JSON.stringify(promoImages));
+      renderPromo();
+      const s = document.getElementById("promoSaveStatus");
+      if (s) s.textContent = "Image deleted. Click Save Ads haddii aad rabto in si joogto ah loo tirtiro.";
+    }
+
+    function startPromoSlider(){
+      if (promoTimer) clearInterval(promoTimer);
+      if (promoImages.length <= 1) {
+        renderPromo();
+        return;
+      }
+      renderPromo();
+      promoTimer = setInterval(() => {
+        promoIndex = (promoIndex + 1) % promoImages.length;
+        renderPromo();
+      }, 1600);
+    }
+
+    function promoNext(){
+      if (!promoImages.length) return;
+      promoIndex = (promoIndex + 1) % promoImages.length;
+      renderPromo();
+    }
+
+    function promoPrev(){
+      if (!promoImages.length) return;
+      promoIndex = (promoIndex - 1 + promoImages.length) % promoImages.length;
+      renderPromo();
+    }
+
+    function clearPromoImages(){
+      promoImages = [];
+      promoIndex = 0;
+      localStorage.setItem("astaan_promo_images_v2", JSON.stringify(promoImages));
+      localStorage.setItem("astaan_promo_saved_at", "");
+      if (promoTimer) clearInterval(promoTimer);
+      renderPromo();
+      const s = document.getElementById("promoSaveStatus");
+      if (s) s.textContent = "Ads cleared.";
+    }
+
+    function fileToDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onPromoImagesUpload(e){
+      const files = Array.from((e.target && e.target.files) || []);
+      if (!files.length) return;
+      const urls = [];
+      for (const f of files) {
+        if (f.type.startsWith("image/")) {
+          const dataUrl = await fileToDataUrl(f);
+          urls.push(dataUrl);
+        }
+      }
+      if (!urls.length) return;
+      promoImages = [...promoImages, ...urls].slice(0, 30);
+      promoIndex = 0;
+      startPromoSlider();
+      const s = document.getElementById("promoSaveStatus");
+      if (s) s.textContent = "New images added. Click Save Ads.";
+      e.target.value = "";
+    }
+
+    async function onPromoSingleUpload(e){
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const dataUrl = await fileToDataUrl(file);
+      promoImages = [...promoImages, dataUrl].slice(0, 30);
+      promoIndex = promoImages.length - 1;
+      startPromoSlider();
+      const s = document.getElementById("promoSaveStatus");
+      if (s) s.textContent = "New image added. Click Save Ads.";
+      e.target.value = "";
+    }
+
+    function savePromoImages(){
+      localStorage.setItem("astaan_promo_images_v2", JSON.stringify(promoImages));
+      localStorage.removeItem("astaan_promo_images");
+      const stamp = new Date().toLocaleString();
+      localStorage.setItem("astaan_promo_saved_at", stamp);
+      const s = document.getElementById("promoSaveStatus");
+      if (s) s.textContent = `Saved: ${stamp}`;
+    }
+
+    function openPromoModal(src){
+      const modal = document.getElementById("promoModal");
+      const img = document.getElementById("promoModalImg");
+      if (!modal || !img) return;
+      img.src = src;
+      modal.style.display = "flex";
+    }
+
+    function closePromoModal(){
+      const modal = document.getElementById("promoModal");
+      if (!modal) return;
+      modal.style.display = "none";
+    }
+
+    function randomUniqueWinners(pool, count){
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    function escapeHtml(s){
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function celebrateDraw(){
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 160, spread: 72, origin: { y: 0.58 }, colors: ["#00d2ff", "#ffd700", "#ffffff", "#22c55e"] });
+        setTimeout(() => confetti({ particleCount: 70, angle: 55, spread: 50, origin: { x: 0, y: 0.6 }, colors: ["#00d2ff", "#ffd700"] }), 180);
+        setTimeout(() => confetti({ particleCount: 70, angle: 125, spread: 50, origin: { x: 1, y: 0.6 }, colors: ["#00d2ff", "#ffd700"] }), 360);
+      }
+      const snd = document.getElementById("drawApplauseSound");
+      if (snd) {
+        try {
+          snd.currentTime = 0;
+          snd.play();
+        } catch (e) { /* autoplay blocked until user gesture; spin counts as gesture */ }
+      }
+    }
+
+    function renderDrawWinners(rows){
+      const body = document.getElementById("drawWinnersBody");
+      const grid = document.getElementById("drawCelebrationGrid");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#7d879c">No eligible records for draw.</td></tr>';
+        if (grid) grid.innerHTML = "";
+        return;
+      }
+      body.innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.Name || "---"}</td><td>#${r.Card || "0000"}</td><td>${r.Group || "-"}</td><td>${r.Prize || "-"}</td></tr>`).join("");
+      if (grid) {
+        grid.innerHTML = rows
+          .map(
+            (r, i) => `
+          <div class="draw-winner-card" style="animation-delay:${Math.min(i, 20) * 0.04}s">
+            <div class="draw-winner-badge">GUULAYSTE ${i + 1}</div>
+            <div class="draw-winner-name">${escapeHtml(r.Name || "---")}</div>
+            <div class="draw-winner-meta">#${escapeHtml(r.Card || "0000")} · ${escapeHtml(r.Group || "-")}</div>
+            <div class="draw-winner-prize">${escapeHtml(r.Prize || "-")}</div>
+          </div>`
+          )
+          .join("");
+      }
+    }
+
+    function drawWheel(items, rotation){
+      const canvas = document.getElementById("drawWheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(cx, cy) - 6;
+      ctx.clearRect(0, 0, w, h);
+      if (!items.length) {
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#9aa8c7";
+        ctx.font = "14px Segoe UI";
+        ctx.textAlign = "center";
+        ctx.fillText("No data", cx, cy);
+        return;
+      }
+      const arc = (Math.PI * 2) / items.length;
+      const colors = ["#00d2ff", "#1e3a8a", "#a21caf", "#0ea5e9", "#f59e0b", "#16a34a"];
+      items.forEach((item, i) => {
+        const start = rotation + i * arc - Math.PI / 2;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.25)";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "11px Segoe UI";
+        ctx.textAlign = "right";
+        const label = (item.Name || "---").slice(0, 10);
+        ctx.fillText(label, r - 14, 4);
+        ctx.restore();
+      });
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = "#0b1730";
+      ctx.fill();
+      ctx.strokeStyle = "#ffd700";
+      ctx.stroke();
+    }
+
+    function winnerIndexFromRotation(count, rotation){
+      if (!count) return -1;
+      const arc = (Math.PI * 2) / count;
+      // Pointer is fixed at top (-PI/2). Convert wheel rotation to local slice index.
+      let normalized = (-rotation) % (Math.PI * 2);
+      if (normalized < 0) normalized += Math.PI * 2;
+      return Math.floor(normalized / arc) % count;
+    }
+
+    function spinWheelOnce(candidates){
+      return new Promise((resolve) => {
+        const screen = document.getElementById("spinScreen");
+        wheelItems = candidates.slice(0, Math.min(12, candidates.length));
+        const startRotation = wheelRotation;
+        const extra = (Math.PI * 2) * (4 + Math.random() * 3);
+        const targetRotation = startRotation + extra;
+        const duration = 2200;
+        const startTime = performance.now();
+
+        const animate = (now) => {
+          const t = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          wheelRotation = startRotation + (targetRotation - startRotation) * ease;
+          drawWheel(wheelItems, wheelRotation);
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            const idx = winnerIndexFromRotation(wheelItems.length, wheelRotation);
+            const safeIdx = Math.max(0, Math.min(wheelItems.length - 1, idx));
+            const picked = wheelItems[safeIdx];
+            screen.textContent = `${picked.Name} #${picked.Card}`;
+            resolve(picked);
+          }
+        };
+
+        screen.textContent = "Spinning...";
+        requestAnimationFrame(animate);
+      });
+    }
+
+    async function spinFairDraw(){
+      const group = document.getElementById("drawGroup").value;
+      let candidates = masterData.filter((r) => r.Group === group);
+      if (!candidates.length) {
+        renderDrawWinners([]);
+        document.getElementById("spinScreen").textContent = "No data";
+        return;
+      }
+      const winners = [];
+      for (let i = 0; i < 6 && candidates.length; i++) {
+        const picked = await spinWheelOnce(candidates);
+        const prize = pickActivePrize(picked.Group);
+        winners.push({ ...picked, Prize: prize || "-" });
+        candidates = candidates.filter((r) => !(r.Name === picked.Name && r.Card === picked.Card));
+      }
+      lastDrawResults = winners;
+      drawHistory.push(...winners);
+      renderDrawWinners(winners);
+      document.getElementById("spinScreen").textContent = `${group} done`;
+      if (winners.length) celebrateDraw();
+    }
+
+    async function spinAllGroups(){
+      const all = [];
+      groups.forEach((g) => {
+        const candidates = masterData.filter((r) => r.Group === g);
+        const groupWinners = randomUniqueWinners(candidates, 6).map((w) => ({ ...w, Prize: pickActivePrize(g) || "-" }));
+        all.push(...groupWinners);
+      });
+      lastDrawResults = all;
+      drawHistory.push(...all);
+      renderDrawWinners(all);
+      document.getElementById("spinScreen").textContent = "All groups done";
+      drawWheel(all.slice(0, Math.min(12, all.length)), wheelRotation);
+      if (all.length) celebrateDraw();
+    }
+
+    function openTopWithDraw(){
+      const topNav = document.querySelector('.nav-item[data-view="Top10"]');
+      changeView("Top10", topNav || undefined);
+    }
+
+    function normalizeCard(card){
+      return String(card || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function uniqueDrawHistory(){
+      const seen = new Set();
+      const out = [];
+      drawHistory.forEach((r) => {
+        const key = `${normalizeCard(r.Card)}|${(r.Group || "").toUpperCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(r);
+        }
+      });
+      return out;
+    }
+
+    function saveRewards(){
+      const groupsLocal = ["MIRAALE", "HAYS", "GUDGUDE", "MAYAY"];
+      rewardsByGroup = {};
+      groupsLocal.forEach((g) => {
+        const rows = Array.from(document.querySelectorAll(`[data-reward-row="${g}"]`));
+        rewardsByGroup[g] = rows.map((row) => {
+          const input = row.querySelector("input[data-reward-name]");
+          const checkbox = row.querySelector("input[data-reward-active]");
+          return { name: String(input?.value || "").trim(), active: !!checkbox?.checked };
+        }).filter((r) => r.name);
+      });
+      localStorage.setItem("astaan_rewards", JSON.stringify(rewardsByGroup));
+      const rs = document.getElementById("rewardStatus");
+      if (rs) {
+        rs.textContent = "✓ Group Rewards waa la keydiyay oo ay ugu soo galaan draw-ga (abaalmarintu waa diyaar).";
+      }
+    }
+
+    function loadRewardsToInputs(){
+      renderRewardCatalogEditor();
+    }
+
+    function addRewardRow(group){
+      const wrap = document.getElementById("rewardCatalogEditor");
+      if (!wrap) return;
+      const section = wrap.querySelector(`[data-reward-section="${group}"]`);
+      if (!section) return;
+      const list = section.querySelector(`[data-reward-list="${group}"]`);
+      if (!list) return;
+      const nextIndex = list.querySelectorAll(`[data-reward-row="${group}"]`).length + 1;
+      const row = document.createElement("div");
+      row.setAttribute("data-reward-row", group);
+      row.className = "reward-row";
+      row.innerHTML = `
+        <input data-reward-active type="checkbox" checked title="Active/InActive">
+        <input data-reward-name class="user-input" value="" placeholder="${group} reward ${nextIndex}">
+        <button type="button" class="btn-mini btn-danger" onclick="deleteRewardRow(this)">Delete</button>
+      `;
+      list.appendChild(row);
+      const input = row.querySelector("input[data-reward-name]");
+      if (input) input.focus();
+    }
+
+    function deleteRewardRow(btn){
+      if (!btn) return;
+      const row = btn.closest('[data-reward-row]');
+      if (!row) return;
+      row.remove();
+      const rs = document.getElementById("rewardStatus");
+      if (rs) rs.textContent = "Reward waa la tirtiray. Haddii aad rabto, riix Save Group Rewards.";
+    }
+
+    function renderRewardCatalogEditor(){
+      const wrap = document.getElementById("rewardCatalogEditor");
+      if (!wrap) return;
+      const groupsLocal = ["MIRAALE", "HAYS", "GUDGUDE", "MAYAY"];
+      wrap.innerHTML = groupsLocal.map((g) => {
+        const list = rewardsByGroup[g] || [];
+        const rows = list.map((r, i) => `
+          <div data-reward-row="${g}" class="reward-row">
+            <input data-reward-active type="checkbox" ${r.active ? "checked" : ""} title="Active/InActive">
+            <input data-reward-name class="user-input" value="${String(r.name || "").replace(/"/g, "&quot;")}" placeholder="${g} reward ${i + 1}">
+            <button type="button" class="btn-mini btn-danger" onclick="deleteRewardRow(this)">Delete</button>
+          </div>
+        `).join("");
+        return `
+          <div data-reward-section="${g}" style="margin-bottom:14px">
+            <div class="reward-head">
+              <b>${g}</b>
+              <button type="button" class="btn-mini btn-soft" onclick="addRewardRow('${g}')">+ Add Reward</button>
+            </div>
+            <div data-reward-list="${g}">${rows}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pickActivePrize(group){
+      const list = (rewardsByGroup[group] || []).filter((r) => r && r.active && String(r.name || "").trim());
+      if (!list.length) return "";
+      const i = Math.floor(Math.random() * list.length);
+      return list[i].name;
+    }
+
+    function searchCardStatus(){
+      const input = document.getElementById("searchCardInput").value;
+      const target = normalizeCard(input);
+      const resultEl = document.getElementById("searchCardResult");
+      if (!target) {
+        resultEl.textContent = "Fadlan geli card number.";
+        return;
+      }
+      const winners = uniqueDrawHistory();
+      const match = winners.find((r) => normalizeCard(r.Card) === target);
+      if (match) {
+        const group = (match.Group || "").toUpperCase();
+        const rewardValue = match.Prize || pickActivePrize(group) || "";
+        const reward = rewardValue ? ` | Reward: ${rewardValue}` : "";
+        resultEl.textContent = `Card #${match.Card} WAA GUULAYSATAY (${group})${reward}`;
+      } else {
+        resultEl.textContent = `Card ${input} wali ma guulaysan.`;
+      }
+    }
+
+    function countDistinctMonthColumns(rows) {
+      let n = 0;
+      for (let m = 1; m <= MONTH_COUNT; m++) {
+        if (rows.some((r) => month(r, m) !== 0)) n++;
+      }
+      return n;
+    }
+
+    function mergeRowArraysAsMonths(rowArrays) {
+      const byKey = new Map();
+      const cardAliases = ["Card", "Card Number", "Customer Card", "External Number", "Internal Number"];
+      const nameAliases = ["Name", "Customer Name", "Customer", "Client Name"];
+      const amtTry = ["Deposit", "Paid", "Amount Paid", "Payment", "Total", "Amount", "Real Fee", "Fee", "Price", "Group Value"];
+      rowArrays.forEach((rows, si) => {
+        if (!rows || si >= MONTH_COUNT) return;
+        rows.forEach((row) => {
+          const card = String(byAliases(row, cardAliases) || "").trim();
+          const name = String(byAliases(row, nameAliases) || "").trim();
+          const key = norm(card) || norm(name);
+          if (!key) return;
+          let val = 0;
+          for (const a of amtTry) {
+            const v = byAliases(row, [a]);
+            if (v !== undefined && v !== null && String(v).trim() !== "") {
+              val = amount(v);
+              break;
+            }
+          }
+          let slot = byKey.get(key);
+          if (!slot) {
+            slot = { base: { ...row }, months: new Array(MONTH_COUNT).fill(0) };
+            byKey.set(key, slot);
+          }
+          slot.months[si] += val;
+          if (card) slot.base["Card"] = card;
+          if (name) slot.base["Name"] = name;
+          const feeVal = amount(byAliases(row, ["Real Fee", "Fee", "Price", "Amount", "Group Value"]));
+          const prevFee = amount(byAliases(slot.base, ["Real Fee", "Fee", "Price", "Amount", "Group Value"]));
+          if (feeVal >= prevFee) Object.assign(slot.base, row);
+        });
+      });
+      return Array.from(byKey.values()).map(({ base, months }) => {
+        const o = { ...base };
+        for (let i = 0; i < MONTH_COUNT; i++) {
+          o[`Month ${i + 1}`] = months[i] || 0;
+        }
+        return o;
+      });
+    }
+
+    function mergeSheetsIntoMonthColumns(wb, sheetNames) {
+      const arrays = sheetNames.map((sn) => {
+        const sh = wb.Sheets[sn];
+        return sh ? XLSX.utils.sheet_to_json(sh, { defval: "" }) : [];
+      });
+      return mergeRowArraysAsMonths(arrays);
+    }
+
+    function workbookRowsForBuild(wb) {
+      const names = wb.SheetNames || [];
+      if (!names.length) return [];
+      const first = wb.Sheets[names[0]];
+      const firstRows = XLSX.utils.sheet_to_json(first, { defval: "" });
+      if (!firstRows.length) return [];
+      const wideMonths = countDistinctMonthColumns(firstRows);
+      if (wideMonths >= 2) return firstRows;
+      if (names.length >= 2 && names.length <= MONTH_COUNT) {
+        const slices = names.slice(0, MONTH_COUNT);
+        const merged = mergeSheetsIntoMonthColumns(wb, slices);
+        if (merged.length) return merged;
+      }
+      return firstRows;
+    }
+
+    document.getElementById("excelInput").addEventListener("change", async (e) => {
+      const files = Array.from((e.target.files && e.target.files) || []);
+      if (!files.length) return;
+      const parsed = [];
+      for (const file of files) {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+        const names = wb.SheetNames || [];
+        const firstRows = names.length && wb.Sheets[names[0]] ? XLSX.utils.sheet_to_json(wb.Sheets[names[0]], { defval: "" }) : [];
+        const wide = countDistinctMonthColumns(firstRows);
+        parsed.push({ fileName: file.name, wb, firstRows, wide, sheetCount: names.length });
+      }
+      let merged = [];
+      const multiNarrow =
+        files.length >= 2 &&
+        files.length <= MONTH_COUNT &&
+        parsed.every((p) => p.wide < 2);
+      if (multiNarrow) {
+        const ordered = [...parsed].sort((a, b) =>
+          String(a.fileName).localeCompare(String(b.fileName), undefined, { numeric: true, sensitivity: "base" })
+        );
+        merged = mergeRowArraysAsMonths(ordered.map((p) => p.firstRows).slice(0, MONTH_COUNT));
+      } else {
+        for (const p of parsed) merged = merged.concat(workbookRowsForBuild(p.wb));
+      }
+      masterData = build(merged).filter((r) => isMainGroup(r.Group));
+      updateTopStats(masterData);
+      updateMonthly(masterData);
+      updateDetailed(masterData);
+      drawHistory = [];
+      lastDrawResults = [];
+      const active = document.querySelector(".nav-item.active");
+      changeView(currentView, active || undefined);
+      e.target.value = "";
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("promoImageSingleInput").addEventListener("change", onPromoSingleUpload);
+    document.getElementById("promoImagesInput").addEventListener("change", onPromoImagesUpload);
+    loadRewardsToInputs();
+    drawWheel([], 0);
+    startPromoSlider();
+    const savedAt = localStorage.getItem("astaan_promo_saved_at");
+    const promoSaveStatus = document.getElementById("promoSaveStatus");
+    if (promoSaveStatus) promoSaveStatus.textContent = savedAt ? `Saved: ${savedAt}` : "Ads not saved yet.";
+  </script>
+</body>
+</html>
